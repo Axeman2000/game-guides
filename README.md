@@ -7,6 +7,7 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 | Metal Gear Solid 4 (Master Collection Vol. 2) | [`mgs4/`](mgs4/) | [`mgs4/MGS4_Walkthrough.pdf`](mgs4/MGS4_Walkthrough.pdf) |
 | Zelda: Ocarina of Time (Switch 2) | [`oot/`](oot/) | [`oot/OoT_Walkthrough.pdf`](oot/OoT_Walkthrough.pdf) |
 | Cyberpunk 2077 + Phantom Liberty | [`cyberpunk/`](cyberpunk/) | [`cyberpunk/Cyberpunk2077_Walkthrough.pdf`](cyberpunk/Cyberpunk2077_Walkthrough.pdf) |
+| Resident Evil 2 (2019 remake) | [`re2/`](re2/) | [`re2/RE2_Walkthrough.pdf`](re2/RE2_Walkthrough.pdf) |
 
 ## Adding a new game
 
@@ -20,4 +21,4 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 With GitHub Pages turned on (Settings → Pages → Deploy from branch → `main` / root), the site is at
 `https://axeman2000.github.io/game-guides/`.
 
-Unofficial fan guides. Each guide credits the YouTube creators its information came from. No game art, logos or screenshots are included.
+Unofficial fan guides. Each guide notes where its information came from. No game art, logos or screenshots are included.

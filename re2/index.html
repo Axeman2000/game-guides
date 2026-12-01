@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RE2 Case Map · Resident Evil 2 (2019)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans+Condensed:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a survivor's case board: calm, precise, a little ominous; a tool you check between saves.
+   IDEA: a lab readout. Every area is a case sheet with a slowly turning G-virus double helix behind the floor plan.
+   PICTURE: an original schematic per area (police station floors, basement, sewers, N.E.S.T., streets): soft room blocks
+   on a rainy night grid, amber case markers with "items left" counts, a dashed route between them.
+   COLOUR and TYPE: rain-night blue-black, amber accent, cool off-white text; red only for missables; Leon blue, Claire red as run tags.
+   Anton titles, IBM Plex Sans Condensed body.
+   LAYOUT: title + progress strip, area tabs, then map and checklist side by side on wide screens; stacked on iPad portrait and phones. */
+:root{color-scheme:dark;--bg:#0a1016;--bg2:#0f1a24;--card:#121b23;--card2:#17222c;--line:#24323e;--amber:#e8913a;--amber2:#8a5a28;--ink:#e6ebee;--mut:#8fa1ad;--red:#e0484f;--green:#4fb27a;--leon:#4a7bd0;--claire:#c8323a;--b:#9a6ad0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 420px) fixed,var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Condensed",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1260px;margin:0 auto;padding:18px max(3vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--amber2);padding-bottom:14px}
+.brand{display:flex;gap:14px;align-items:center}
+#mark{width:46px;height:64px;flex:none}
+h1{font:400 clamp(32px,6vw,48px)/1.02 Anton,Impact,sans-serif;margin:0;letter-spacing:.5px;text-wrap:balance}
+h1 small{display:block;font:500 15px/1.4 "IBM Plex Sans Condensed",sans-serif;color:var(--amber);letter-spacing:0}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:92px}
+.stat b{font:400 22px/1.1 Anton,sans-serif;color:var(--amber);display:block}
+.stat span{font-size:13px;color:var(--mut)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 10px;scrollbar-width:none}
+.tabs button{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer;font-weight:500;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--amber);color:#0a1016;border-color:var(--amber)}
+.tabs button i{font-style:normal;opacity:.7;margin-left:6px;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:sticky;top:10px;background:#081017;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+@media(max-width:980px){.mapbox{position:relative;top:0}}
+.mapbox svg{display:block;width:100%;height:auto}
+.maphead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.maphead h2{font:400 22px/1.1 Anton,sans-serif;margin:0}
+.maphead h2 span{color:var(--amber);font:500 14px "IBM Plex Sans Condensed",sans-serif;display:block}
+.chipbtn{background:transparent;border:1px solid var(--amber2);color:var(--amber);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer}
+.node{cursor:pointer}
+.node .ring{fill:#0b141c;stroke:var(--amber);stroke-width:2.5;transition:fill .2s}
+.node .halo{fill:none;stroke:var(--amber);stroke-opacity:.25;stroke-width:1.5}
+.node:hover .ring,.node.sel .ring{fill:var(--amber)}
+.node.sel .num,.node:hover .num{fill:#0a1016}
+.node .num{fill:var(--amber);font:400 22px Anton,sans-serif;text-anchor:middle;dominant-baseline:central}
+.node.done .ring{stroke:var(--green)}.node.done .num{fill:var(--green)}.node.done .halo{stroke:var(--green)}
+.node .lbl{fill:var(--ink);font:600 19px "IBM Plex Sans Condensed",sans-serif;paint-order:stroke;stroke:#081017;stroke-width:6px;stroke-linejoin:round}
+.node .miss{fill:var(--red)}
+.room{fill:#0f1b25;stroke:#1f3140;stroke-width:2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tools{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.row button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px;min-height:40px;cursor:pointer;font-size:14px}
+.row button[aria-pressed=true]{border-color:var(--amber);color:var(--amber);background:#1d140a}
+.row .lab{align-self:center;font-size:13px;color:var(--mut);margin-right:2px}
+input[type=search]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:16px;min-height:46px}
+.scope{font-size:14px;color:var(--mut);display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.scope b{color:var(--ink)}
+ul.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c,var(--amber));border-radius:10px;padding:10px 12px 10px 8px}
+.item.got{opacity:.55}.item.got .nm{text-decoration:line-through;text-decoration-color:var(--amber2)}
+.box{width:44px;height:44px;border-radius:8px;border:2px solid var(--amber2);background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.box svg{width:22px;height:22px;opacity:0}
+.got .box{background:var(--amber);border-color:var(--amber)}.got .box svg{opacity:1}
+.nm{font-weight:700;font-size:16.5px;line-height:1.3}
+.how{color:#c9d3d9;font-size:15px;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{font-size:12.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.tag.m{border-color:var(--red);color:var(--red)}
+.tag.L{border-color:var(--leon);color:#8fb2ec}.tag.C{border-color:var(--claire);color:#ef8a90}.tag.B{border-color:var(--b);color:#c6a6ee}
+@media(max-width:600px){.node .lbl{font-size:31px;stroke-width:9px}.node .num{font-size:32px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.stat{min-width:0;padding:6px 8px}.stat b{font-size:19px}#mark{width:34px;height:48px}}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
+footer{margin-top:28px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);padding-top:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#confirm{display:none;gap:8px;align-items:center}
+#confirm.on{display:flex}
+#confirm button{min-height:40px;border-radius:8px;padding:6px 12px;cursor:pointer;border:1px solid var(--line);background:var(--card)}
+#confirm .yes{border-color:var(--red);color:var(--red)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><svg id="mark" viewBox="0 0 46 64" aria-hidden="true"></svg>
+  <h1>RE2 CASE MAP<small>Resident Evil 2 (2019) · collectibles, codes &amp; missables by area</small></h1></div>
+  <div class="stats" id="stats"></div>
+</header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Areas"></nav>
+<div class="grid">
+  <section class="mapbox" aria-label="Map">
+    <div class="maphead"><h2 id="mt"></h2><button class="chipbtn" id="allz">Whole area</button></div>
+    <svg id="map" viewBox="0 0 1000 660" role="img" aria-label="Schematic map of the area"></svg>
+    <div class="legend"><span><i style="background:var(--amber)"></i>Marker: items left</span><span><i style="background:var(--green)"></i>Cleared</span><span><i style="background:var(--red)"></i>Has a missable</span><span>Original schematic; room placement is approximate, not the in-game map</span></div>
+  </section>
+  <section aria-label="Checklist">
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search: raccoon, pouch, CAP, Birkin, Sherry…" aria-label="Search items">
+      <div class="row" id="runs"></div>
+      <div class="row" id="cats"></div>
+      <div class="row" id="shows"></div>
+      <div class="scope" id="scope"></div>
+    </div>
+    <ul class="items" id="list"></ul>
+  </section>
+</div>
+<footer>
+  <span>Companion to the Resident Evil 2 walkthrough PDF. Progress saves in this browser only.</span>
+  <span><button class="chipbtn" id="reset">Reset progress</button> <span id="confirm">Clear every tick? <button class="yes" id="yes">Clear</button><button id="no">Keep</button></span></span>
+</footer>
+</div>
+<script>
+{
+const CATS={raccoon:['Mr. Raccoons','#f2b15c'],pouch:['Hip pouches','#4fb27a'],lock:['Safes & locks','#7fc4d9'],weapon:['Weapons & parts','#8fb2ec'],key:['Key items & puzzles','#c6a6ee'],boss:['Bosses','#e8913a'],trophy:['Trophies','#e3cf7a'],secret:['Secrets','#8a97a1']};
+const RUNS={all:'All runs',LA:'Leon A',CA:'Claire A',LB:'Leon B',CB:'Claire B'};
+// which runs each run-code covers
+const RC={ALL:['LA','CA','LB','CB'],A:['LA','CA'],B:['LB','CB'],L:['LA','LB'],C:['CA','CB'],LA:['LA'],CA:['CA'],LB:['LB'],CB:['CB']};
+const RNAME={ALL:'',A:'1st Runs',B:'2nd Runs',L:'Leon',C:'Claire',LA:'Leon A',CA:'Claire A',LB:'Leon B',CB:'Claire B'};
+const RCLS={A:'',B:'B',L:'L',C:'C',LA:'L',CA:'C',LB:'L',CB:'C'};
+// zones: [id,label,x,y]; rooms drawn as soft blocks around the markers
+const AREAS=[
+ {id:'out',tab:'Streets',name:'Raccoon City streets',sub:'Gas station · behind the station · orphanage',z:[['gas','Gas station',120,540],['street','City streets',250,400],['gate','R.P.D. front gate',380,170],['gun','Kendo\'s gun shop',540,470],['court','Basketball court',640,230],['bus','Bus',800,330],['orph','Orphanage',880,140],['sewin','Sewer entry',860,560]]},
+ {id:'f1',tab:'R.P.D. 1F',name:'Police station 1F',sub:'Main Hall and both wings',z:[['ops','West wing',140,150],['dep','Safety Deposit',300,170],['dark','Darkroom',410,250],['woff','West Office',290,400],['hall','Main Hall',530,330],['int','Interrogation',650,150],['eoff','East Office',720,420],['brk','Break Room',880,260]]},
+ {id:'f2',tab:'R.P.D. 2F',name:'Police station 2F',sub:'S.T.A.R.S. wing, library, art rooms',z:[['shw','Showers & lockers',210,120],['stars','S.T.A.R.S. Office',140,320],['linen','Linen Room',120,540],['lounge','Lounge',320,560],['lib','Library',330,330],['chief','Chief\'s Office',690,150],['coll','Private Collection',610,410],['wait','Waiting Room',620,590],['art','Art Room',830,420]]},
+ {id:'f3',tab:'R.P.D. 3F',name:'Police station 3F',sub:'Storage rooms and the clock tower',z:[['nw','Hidden corridor',150,150],['wst','West Storage',160,360],['clock','Clock tower',320,560],['stair3','3F stairs locker',560,140],['est','East Storage',740,260]]},
+ {id:'b1',tab:'Basement',name:'Basement & underground',sub:'B1 garage, kennels, jail and the facility below',z:[['under','Underground facility',150,140],['jail','Jail',170,450],['guard','Guardroom',420,580],['park','Parking garage',450,320],['range','Firing range',650,150],['kennel','Kennels',700,420],['gen','Generator room',860,250],['morgue','Morgue',880,520]]},
+ {id:'sew',tab:'Sewers',name:'The sewers',sub:'Entrance, upper, middle and lower levels',z:[['ent','Sewer entrance',130,560],['inc','Incinerator (Ada)',130,320],['ctrl','Control Room',300,140],['mon','Monitor Room',320,420],['pool','Treatment Pool',500,270],['sup','Supplies storage',500,540],['work','Workroom lift',690,160],['low','Lower waterway',720,420],['brkr','Workers\' break room',880,280],['crane','Crane arena',880,570]]},
+ {id:'lab',tab:'N.E.S.T.',name:'N.E.S.T. laboratory',sub:'Umbrella\'s underground lab',z:[['rec','Reception',660,200],['cafe','Cafeteria',360,200],['nap','Nap Room',190,280],['ghc','Greenhouse control',870,300],['gh','Greenhouse',860,510],['drug','Drug testing lab',680,450],['lt','Low-Temp lab',460,450],['g3','Birkin G3 arena',190,500],['esc','Escape platform',440,600]]},
+ {id:'runs',tab:'Runs & modes',name:'Runs, ranks & bonus modes',sub:'Trophies you earn anywhere',z:[['story','Story & ranks',220,240],['chal','Challenges & skills',520,420],['modes','Bonus modes',800,230]]}
+];
+// [id, area, zone, cat, name, how, missable, run]
+const I=[
+// streets
+['egg1','out','gas','secret','Gas station Easter eggs','Leon\'s Jeep plate nods to his pistol; Claire\'s plate is the original game\'s release date (also on the door as a phone number); herb ice cream by the entrance.',0,'A'],
+['t1','out','gate','trophy','Welcome to the City of the Dead','Reach the police station.',0,'ALL'],
+['bcut','out','gate','key','Bolt cutters (2nd Run start)','The 2nd Run starts on the station grounds. Find the cutters and open the door under the main entrance stairs.',0,'B'],
+['r15','out','gate','raccoon','Mr. Raccoon #15','Start of the 2nd Run: in the bushes on the left after you climb the stairs at the front entrance. It also counts as your second chance if you missed one.',0,'B'],
+['gun1','out','gun','secret','Kendo\'s gun shop','Leon passes through with Ada (grenade and ammo inside). The pierogi-shop sign across the street nods to an RE3 character.',0,'L'],
+['r13','out','bus','raccoon','Mr. Raccoon #13','Inside the bus past the basketball court, by the front window.',0,'CA'],
+['street1','out','street','secret','Opening streets','Hug the right side past the police car; the side room on the left has handgun ammo.',0,'A'],
+['court1','out','court','key','Basketball court','Walk past the lickers here when you come back through. They hunt by sound.',0,'C'],
+['r14','out','orph','raccoon','Mr. Raccoon #14','Orphanage 2F Nursery, on the shelf straight ahead as you enter.',0,'CA'],
+['sher','out','orph','key','Sherry\'s block puzzle','Front: circle, square, star, square, star. Top: square, triangle, circle, star, triangle. The two-half-star block goes first.',0,'C'],
+['ty','out','orph','trophy','Young Escapee','Sherry has to get out of the locked bedroom within 60 seconds. Know the block answer first.',1,'C'],
+['ths','out','orph','trophy','Hide and Seek','Finish Sherry\'s section (Chief Irons circles clockwise, so stay on the opposite side).',0,'C'],
+['orpe','out','orph','secret','Orphanage details','A stuffed alligator under the stairs and a bear drawing on the chalkboard.',0,'C'],
+['sew0','out','sewin','key','Sewer entry','Where Leon and Ada head down after the gun shop.',0,'L'],
+// 1F
+['lion','f1','hall','key','Lion statue','1st Run: Lion / Branch / Eagle. 2nd Run: Crown / Torch / Dove.',0,'ALL'],
+['tgod','f1','hall','trophy','Path to the Goddess','Place all three medallions in the Main Hall statue.',0,'ALL'],
+['hats','f1','hall','trophy','Hats Off!','Shoot Mr. X\'s hat off. A few magnum or shotgun hits to the head do it.',0,'ALL'],
+['pbB','f1','hall','key','Hip Pouch #2 (2nd Run spot)','In the 2nd Run this pouch sits in the Main Hall instead of 3F West Storage.',0,'B'],
+['desk','f1','woff','lock','West Office desk locks','Left NED, right MRG. Leon: Matilda high-capacity magazine. Claire: SLS 60 speed loader. Counts as two locks.',0,'ALL'],
+['s1','f1','woff','lock','West Office safe','Left 9, Right 15, Left 7.',0,'ALL'],
+['p1','f1','woff','pouch','Hip Pouch #1','Inside the West Office safe (9-15-7).',0,'ALL'],
+['r1','f1','woff','raccoon','Mr. Raccoon #1','North shelf of the dark West Office. Listen for the whirr.',0,'LA'],
+['ban','f1','woff','secret','"Welcome Leon" banner','The banner is missing an L; the spare L sits on a desk, a joke about the original\'s typo.',0,'L'],
+['dark','f1','dark','key','Darkroom safe room','Typewriter, item box, and the sink where film rolls are developed.',0,'ALL'],
+['tth','f1','dark','trophy','Treasure Hunter','Develop the film hints and find 2 hidden items.',0,'ALL'],
+['p4','f1','dep','pouch','Hip Pouch #4','Put both portable-safe spare parts on the broken keypad and enter 203.',0,'ALL'],
+['knife','f1','eoff','key','Combat knife','Marvin gives it to you in the East Office; it cuts the tape on the Main Hall gate switch.',0,'A'],
+['mclue','f1','eoff','secret','Maiden statue clue (2nd Run)','On the couch near Marvin.',0,'B'],
+['wpn','f1','ops','weapon','Weapons locker key card','Opens the armory locker: Leon\'s W-870 shotgun or Claire\'s GM 79 grenade launcher.',0,'ALL'],
+['psB','f1','int','lock','Portable safe (2nd Run)','In the 2nd Run one portable safe is in the 1F Interrogation Room.',0,'B'],
+['r4','f1','brk','raccoon','Mr. Raccoon #4','Behind the briefcase by the twin beds. Leon A only.',0,'LA'],
+['fuseB','f1','brk','key','Main Hall fuse (2nd Run)','In the 2nd Run the fuse is in the Break Room.',0,'B'],
+// 2F
+['r2','f2','stars','raccoon','Mr. Raccoon #2','South-east corner of the S.T.A.R.S. Office, between a box and the PC.',0,'LA'],
+['badge','f2','stars','weapon','S.T.A.R.S. badge terminal','Badge (or its USB key) in the office terminal: Leon gets the Lightning Hawk, Claire the MQ 11 SMG.',0,'ALL'],
+['batt','f2','stars','key','Battery','Combine with the electronic gadget into a detonator for the 3F barricade.',0,'ALL'],
+['cap','f2','shw','lock','Shower Room locker: CAP','Leon: shotgun shells. Claire: grenade rounds.',0,'ALL'],
+['ps1','f2','shw','lock','Portable Safe #1','Its button pattern is random; solve it in your inventory. Gives a spare part for Pouch #4.',0,'A'],
+['tvlt','f2','shw','trophy','A Vault-like Mind','Open a portable safe.',0,'ALL'],
+['sbB','f2','shw','weapon','S.T.A.R.S. badge box (2nd Run)','In the 2nd Run the badge waits in a box here, so the magnum/SMG comes early.',0,'B'],
+['ps2','f2','linen','lock','Portable Safe #2','Linen Room, behind the Diamond-key door.',0,'ALL'],
+['uni','f2','lounge','key','Unicorn statue','1st Run: Fish / Scorpion / Water jar. 2nd Run: Twins / Scales / Worm.',0,'ALL'],
+['lclue','f2','lounge','secret','Lion statue clue (2nd Run)','Film in the Lounge; develop it in the Darkroom.',0,'B'],
+['shelf','f2','lib','key','Library bookshelves','Push the movable shelves early; take the stairs, not the ladder (it wakes the eating zombie).',0,'ALL'],
+['s2','f2','wait','lock','Waiting Room safe','Left 6, Right 2, Left 11. Handgun upgrade (Claire: JMB Hp3 high-capacity mag).',0,'ALL'],
+['tfbi','f2','wait','trophy','First Break-In','Open a dial safe.',0,'ALL'],
+['r5','f2','art','raccoon','Mr. Raccoon #5','Leon: behind the crank-operated roll-up door near the Art Room. Claire: right outside the Chief\'s office after the heart key.',0,'A'],
+['jewel','f2','art','key','Red book & statue arm','Combine them for the Art Room statue to get the red jewel; it leads to the S.T.A.R.S. badge.',0,'ALL'],
+['heart','f2','chief','key','Heart key','From the painting in the Chief\'s office area.',0,'C'],
+['circ','f2','coll','key','Claire\'s circuit puzzle','The electronic door panel in the Private Collection Room.',0,'C'],
+// 3F
+['r6','f3','nw','raccoon','Mr. Raccoon #6','Through the west door into the hidden corridor, at the dead-end window.',0,'LA'],
+['p2','f3','wst','pouch','Hip Pouch #2','Table in the West Storage Room. Not there on Hardcore (in the 2nd Run it moves to the Main Hall).',1,'A'],
+['maid','f3','wst','key','Maiden statue','Detonator on the barricade first. 1st Run: Woman / Bow / Snake. 2nd Run: Ram / Harp / Bird.',0,'ALL'],
+['dcm','f3','stair3','lock','3F hallway locker: DCM','Ammo (Leon: magnum, Claire: SMG).',0,'ALL'],
+['gear','f3','clock','key','Clock tower gears','Use the small gear to bring down the large one, then fit both.',0,'ALL'],
+['r12','f3','est','raccoon','Mr. Raccoon #12','Behind the red heart-key door at the south end, on a shelf.',0,'CA'],
+// basement
+['g1','b1','under','boss','Birkin stage 1','Shoot the shoulder eye when it bulges; grenades and flashes buy time. Save before the elevator.',0,'ALL'],
+['p3','b1','under','pouch','Hip Pouch #3','Operators Room locker, right of the typewriter (may be elsewhere on Hardcore).',0,'ALL'],
+['r3','b1','range','raccoon','Mr. Raccoon #3','Firing Range, under a shooting target.',0,'LA'],
+['ckey','b1','range','key','Car key','Yellow box on the Firing Range bench.',0,'ALL'],
+['trunk','b1','park','weapon','Police-car trunk','Leon: Matilda stock (burst fire). Claire: JMB Hp3 laser pistol.',0,'ALL'],
+['genB','b1','park','key','Garage generator (Leon, 2nd Run)','The answer is random in the 2nd Run; read the panel each time.',0,'LB'],
+['diam','b1','morgue','key','Diamond key','Morgue drawer. Taking it wakes the bodies, so back out fast. Claire needs it; Leon only for Portable Safe #2.',0,'ALL'],
+['sw','b1','gen','key','Prison switchboard','Flip switches 3 and 4.',0,'L'],
+['ben','b1','jail','key','Jail door panel','Talk to Ben, then solve Leon\'s electronic door panel.',0,'L'],
+['flash','b1','kennel','secret','Kennels & morgue drawer','Kill the dogs while they\'re caged; a flash grenade waits in a morgue drawer.',0,'ALL'],
+['m19','b1','guard','weapon','M19 / Quickdraw Army (2nd Run)','New starter gun in the Guardroom: Leon\'s M19, Claire\'s Quickdraw Army.',0,'B'],
+['tner','b1','guard','trophy','Never-Ending Rain','Escape the police station.',0,'ALL'],
+// sewers
+['gat','sew','ent','boss','Sewer alligator','Weave left and right while it chases you, then shoot the gas canister in its mouth or throw a grenade.',0,'L'],
+['r7','sew','ent','raccoon','Mr. Raccoon #7','After the alligator, before the ladder, on the side of the sewer in the dark. Gone after the cable car (Leon B has it too).',1,'L'],
+['r8','sew','inc','raccoon','Mr. Raccoon #8','During Ada\'s section, Incinerator Room, left side near the big furnace door.',0,'LA'],
+['tspy','sew','inc','trophy','One Slick Super-spy','Finish Ada\'s section using only the EMF visualizer.',1,'L'],
+['thack','sew','inc','trophy','Hack Complete','Finish Ada\'s section.',0,'L'],
+['szf','sew','ctrl','lock','Control Room locker: SZF','Code on the jazz flyer in the workers\' break room. Leon: magnum ammo, Claire: SMG ammo.',0,'ALL'],
+['p5','sew','work','pouch','Hip Pouch #5','Turn the lower-waterway valve with the T-bar handle, then ride the Workroom lift up.',0,'ALL'],
+['tbar','sew','low','key','T-bar valve handle','Use it on the valve in the lower waterway.',0,'ALL'],
+['s8','sew','pool','lock','Treatment Pool safe: 2-12-8','The code is written on the safe. Leon: shotgun stock. Claire: weapon upgrade part.',0,'ALL'],
+['tmou','sew','pool','trophy','Master of Unlocking','Open all 8 safes and locks (portable safes don\'t count).',0,'ALL'],
+['r9','sew','sup','raccoon','Mr. Raccoon #9','Hallway just outside the Supplies Storage Room.',0,'LA'],
+['kq','sew','sup','key','King & Queen plugs','Swap plugs between the sockets in the Supplies Storage Room to free them.',0,'ALL'],
+['chess','sew','mon','key','Chess plug sockets','1st Run: right wall Pawn, Queen, King; left wall Bishop, Rook, Knight. 2nd Run: left wall (far end first) King, Bishop, Queen; right wall Knight, Rook, Pawn.',0,'ALL'],
+['gadult','sew','brkr','secret','G-adults','Pass the sewer blobs on their left; keep a sub-weapon equipped to break a grab.',0,'ALL'],
+['g2','sew','crane','boss','Birkin stage 2 (crane)','Down him with shots to the shoulder eye, burn or knife him, then drop the container with the crane.',0,'ALL'],
+['tgot','sew','crane','trophy','Gotcha!','Beat stage 2 with only one crane drop: down him about 3 times first.',1,'ALL'],
+['tsho','sew','crane','trophy','A Great Need for a Shower','Escape the sewers.',0,'ALL'],
+// lab
+['r10','lab','cafe','raccoon','Mr. Raccoon #10','Dark Cafeteria, on a table next to the ladder.',0,'LA'],
+['p6','lab','nap','pouch','Hip Pouch #6','Lab B1 Nap Room, once the signal modulator restores power.',0,'ALL'],
+['r11','lab','nap','raccoon','Mr. Raccoon #11','Same Nap Room visit as Pouch #6.',0,'LA'],
+['regu','lab','nap','weapon','Nap Room upgrade','Leon: flamethrower regulator. Claire: spark shot high-voltage condenser.',0,'ALL'],
+['mod','lab','rec','key','Signal modulator','Restores power to locked rooms. In the 2nd Run it is just past Reception, by the dead U.S.S. soldier.',0,'ALL'],
+['ghc','lab','ghc','lock','Greenhouse terminal','Codes are shown as symbols. 1st Run: 3123 (hatch), then 2067 (dispersal unit). 2nd Run: 5831, then 2048.',0,'ALL'],
+['herb','lab','drug','key','Herbicide (Plant 43)','1st Run: Red, Green, Blue, Red, Green, Blue, Red, Green. 2nd Run: start with Blue, cycle Blue, Red, Green and watch the meter.',0,'ALL'],
+['ivy','lab','gh','boss','Plant zombies (Ivy)','Their grab kills unless you hold a sub-weapon. Fire puts them down for good.',0,'ALL'],
+['lt','lab','lt','key','Low-Temp lab clue','The clue for the second greenhouse code is here.',0,'A'],
+['g3','lab','g3','boss','Birkin stage 3','Shoot the eyes on his back and shoulder; burn or knife him when he\'s down.',0,'ALL'],
+['ty2','lab','esc','boss','Super Tyrant (Leon)','Stop his claw charge with a flash or magnum hit; the rocket launcher drops after a couple of minutes.',0,'L'],
+['tbl','lab','esc','trophy','In the Blink of an Eye','Defeat the Super Tyrant with 5+ minutes left.',1,'L'],
+['g4','lab','esc','boss','Birkin stage 4 (Claire)','Grenade him off the walls; charged spark shot and the upgraded revolver hit hardest.',0,'C'],
+['tts','lab','esc','trophy','With Time to Spare','Defeat Birkin stage 4 with 4+ minutes left.',1,'C'],
+['g5','lab','esc','boss','Birkin stage 5 (train)','2nd Run only. Back up and unload the strongest weapon you have.',0,'B'],
+['tbu','lab','esc','trophy','Broken Umbrella','See the true ending (any 2nd Run).',0,'B'],
+// runs & modes
+['tpl','runs','story','trophy','Raccoon City Native','Platinum: every other trophy.',0,'ALL'],
+['th1','runs','story','trophy','A Hero Emerges','Finish Leon\'s story.',0,'L'],
+['th2','runs','story','trophy','A Heroine Emerges','Finish Claire\'s story.',0,'C'],
+['ts1','runs','story','trophy','Leon "S." Kennedy','Leon\'s story with an S rank on Standard or Hardcore (A under 3:30 / B under 3:00 on Standard).',0,'L'],
+['ts2','runs','story','trophy','Sizzling Scarlet Hero','Claire\'s story with an S rank on Standard or Hardcore.',0,'C'],
+['thc1','runs','story','trophy','Hardcore Rookie','Leon\'s story on Hardcore.',0,'L'],
+['thc2','runs','story','trophy','Hardcore College Student','Claire\'s story on Hardcore.',0,'C'],
+['tlore','runs','chal','trophy','Lore Explorer','Read all 58 files.',0,'ALL'],
+['tvermin','runs','chal','trophy','Complete Vermin Extermination','Destroy all 15 Mr. Raccoons.',0,'ALL'],
+['tv1','runs','chal','trophy','Vermin Extermination','Destroy one Mr. Raccoon.',0,'ALL'],
+['twos','runs','chal','trophy','A Waist of Space','Max out inventory slots (all six pouches in one run).',0,'ALL'],
+['tfru','runs','chal','trophy','Frugalist','Clear a run without using a recovery item.',0,'ALL'],
+['tmin','runs','chal','trophy','Minimalist','Clear a run without opening the item box.',0,'ALL'],
+['tcar','runs','chal','trophy','A Small Carbon Footprint','Clear a run in under 14,000 steps.',0,'ALL'],
+['tbas','runs','chal','trophy','The Basics of Survival','Combine two items.',0,'ALL'],
+['thip','runs','chal','trophy','Hip to Add Squares','Add inventory slots.',0,'ALL'],
+['tcus','runs','chal','trophy','Customizer','Customize a weapon.',0,'ALL'],
+['tkn','runs','chal','trophy','Don\'t Need No Stinkin\' Gun','Kill an enemy with a knife.',0,'ALL'],
+['teat','runs','chal','trophy','Eat This!','Counterattack with a sub-weapon.',0,'ALL'],
+['thold','runs','chal','trophy','That\'ll Hold \'Em','Board up a window with wooden boards.',0,'ALL'],
+['tbon','runs','chal','trophy','Bon Appétit','Shoot a grenade you fed to an enemy.',0,'ALL'],
+['tround','runs','chal','trophy','Zombie Roundup','Kill 3 enemies at once with a sub-weapon.',0,'ALL'],
+['tskeet','runs','chal','trophy','Like Skeet Shooting','Shoot a dog or licker out of the air.',0,'ALL'],
+['tring','runs','chal','trophy','Keep Their Heads Ringin\'','Deafen a licker with a flash grenade.',0,'ALL'],
+['m4','runs','modes','trophy','Grim Reaper','Clear The 4th Survivor (HUNK). Combine the yellow gunpowders into magnum ammo; save a flash for the last crowd.',0,'ALL'],
+['mtofu','runs','modes','secret','The Tofu Survivor','Unlocked by the 4th Survivor. Knives only: take grabs on purpose and knife-counter. Clearing it unlocks more tofu characters.',0,'ALL'],
+['mg1','runs','modes','secret','Ghost Survivors: Runaway','Enhanced rounds freeze pale heads; walk past the court lickers.',0,'ALL'],
+['mg2','runs','modes','secret','Ghost Survivors: No Time to Mourn','Shoot poison zombies in the legs; blow explosive backpacks into crowds.',0,'ALL'],
+['mg3','runs','modes','secret','Ghost Survivors: Forgotten Soldier','Armour covers random body parts, so shoot what\'s bare; never wake Ivy.',0,'ALL'],
+['mg4','runs','modes','secret','Ghost Survivors: No Way Out','A survival-style run through the station.',0,'ALL']
+].map(a=>({id:a[0],area:a[1],zone:a[2],cat:a[3],name:a[4],how:a[5],miss:!!a[6],run:a[7]}));
+
+const KEY='re2map-v1';
+let got={};try{got=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){got={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}};
+let st={area:'f1',zone:null,cat:'all',show:'all',run:'all',q:''};
+try{const s=JSON.parse(localStorage.getItem(KEY+'-ui')||'null');if(s){if(AREAS.some(a=>a.id===s.area))st.area=s.area;if(RUNS[s.run])st.run=s.run}}catch(e){}
+const hashA=location.hash.slice(1);if(AREAS.some(a=>a.id===hashA))st.area=hashA;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const saveUI=()=>{try{localStorage.setItem(KEY+'-ui',JSON.stringify({area:st.area,run:st.run}))}catch(e){}};
+const inRun=i=>st.run==='all'||RC[i.run].includes(st.run);
+
+/* ---------- DNA helix ---------- */
+const NS='http://www.w3.org/2000/svg';
+function makeHelix(svg,{x0,x1,cy,amp,wave,step,rung,width,vertical,col1,col2,op}){
+  const g=document.createElementNS(NS,'g');g.setAttribute('class','helix');g.setAttribute('pointer-events','none');
+  const segs=[],rungs=[];
+  for(let t=x0;t<x1;t+=step){
+    for(const s of [0,1]){const l=document.createElementNS(NS,'line');l.setAttribute('stroke',s?col2:col1);l.setAttribute('stroke-linecap','round');g.appendChild(l);segs.push([t,s,l])}
+  }
+  for(let t=x0;t<x1;t+=rung){const l=document.createElementNS(NS,'line');l.setAttribute('stroke-linecap','round');g.appendChild(l);rungs.push([t,l])}
+  const k=2*Math.PI/wave;
+  const pt=(t,ph,s)=>{const a=k*t+ph+(s?Math.PI:0);const off=amp*Math.sin(a);return {u:t,v:cy+off,z:Math.cos(a)}};
+  const put=(l,p,q)=>{if(vertical){l.setAttribute('x1',p.v.toFixed(1));l.setAttribute('y1',p.u.toFixed(1));l.setAttribute('x2',q.v.toFixed(1));l.setAttribute('y2',q.u.toFixed(1))}else{l.setAttribute('x1',p.u.toFixed(1));l.setAttribute('y1',p.v.toFixed(1));l.setAttribute('x2',q.u.toFixed(1));l.setAttribute('y2',q.v.toFixed(1))}};
+  function draw(ph){
+    for(const [t,s,l] of segs){const p=pt(t,ph,s),q=pt(t+step,ph,s);put(l,p,q);const d=(p.z+1)/2;l.setAttribute('stroke-width',(width*(.45+.75*d)).toFixed(2));l.setAttribute('stroke-opacity',(op*(.25+.75*d)).toFixed(3))}
+    for(const [t,l] of rungs){const p=pt(t,ph,0),q=pt(t,ph,1);put(l,p,q);const d=Math.abs(Math.sin(k*t+ph));l.setAttribute('stroke',p.z>0?col1:col2);l.setAttribute('stroke-width',(width*.45).toFixed(2));l.setAttribute('stroke-opacity',(op*.55*(.3+.7*d)).toFixed(3))}
+  }
+  svg.appendChild(g);draw(0);return draw;
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let drawers=[];let ph=0,last=0,raf=0;
+function tick(ts){const dt=Math.min(64,ts-(last||ts));last=ts;ph-=dt*0.0009;for(const d of drawers)d(ph);raf=requestAnimationFrame(tick)}
+function startAnim(){cancelAnimationFrame(raf);last=0;if(!reduce.matches&&!document.hidden)raf=requestAnimationFrame(tick);else drawers.forEach(d=>d(ph))}
+document.addEventListener('visibilitychange',startAnim);reduce.addEventListener?.('change',startAnim);
+const markDraw=makeHelix($('#mark'),{x0:2,x1:62,cy:23,amp:13,wave:30,step:2,rung:5,width:3.2,vertical:true,col1:'#e8913a',col2:'#7fc4d9',op:1});
+
+/* ---------- map art: soft room blocks, rain, grid ---------- */
+function rooms(A){
+  let s='';const rnd=(n=>()=>(n=(n*9301+49297)%233280)/233280)(A.id.length*977+A.z.length*131);
+  // corridor spine
+  A.z.forEach(([id,l,x,y])=>{const w=120+rnd()*70,h=78+rnd()*44;s+=`<rect class="room" x="${(x-w/2).toFixed(0)}" y="${(y-h/2).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" rx="10"/>`;
+    // a few interior partitions for texture
+    s+=`<path d="M${(x-w/2+12).toFixed(0)} ${(y+h/2-14).toFixed(0)}h${(w*.35).toFixed(0)}M${(x+w/2-14).toFixed(0)} ${(y-h/2+12).toFixed(0)}v${(h*.4).toFixed(0)}" stroke="#1a2a38" stroke-width="2"/>`});
+  return s;
+}
+function bg(){
+  let s='<defs><pattern id="gridp" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#0f1c27" stroke-width="1"/></pattern>'+
+  '<radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset="60%" stop-color="#081017" stop-opacity="0"/><stop offset="100%" stop-color="#03070a" stop-opacity=".85"/></radialGradient></defs>';
+  s+='<rect width="1000" height="660" fill="#081017"/><rect width="1000" height="660" fill="url(#gridp)"/>';
+  let r='';for(let i=0;i<90;i++){const x=(i*137)%1040-20,y=(i*263)%660,L=14+(i*7)%22;r+=`M${x} ${y}l${(L*.28).toFixed(1)} ${L}`}
+  s+=`<path d="${r}" stroke="#9fc2d6" stroke-opacity=".08" stroke-width="1.2"/>`;
+  return s;
+}
+
+function layout(A,sm){
+  const R=sm?46:33,fs=sm?31:19,pad=sm?10:8;
+  const P=A.z.map(z=>({id:z[0],label:z[1],x:z[2],y:z[3]}));
+  const boxes=p=>{const ly=p.y>560?p.y-(sm?70:54):p.y+(sm?84:60);const w=p.label.length*fs*.53,h=fs*1.15;
+    const anc=p.x>850?'end':p.x<150?'start':'middle';const lx=p.x>850?p.x+R:p.x<150?p.x-R:p.x;
+    const x0=anc==='end'?lx-w:anc==='start'?lx:lx-w/2;
+    return [[p.x-R-pad,p.y-R-pad,p.x+R+pad,p.y+R+pad],[x0-pad,ly-h*.85-pad/2,x0+w+pad,ly+h*.25+pad/2]]};
+  const ov=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+  for(let it=0;it<400;it++){let moved=false;
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+      const bi=boxes(P[i]),bj=boxes(P[j]);let o=0;for(const a of bi)for(const b of bj)o+=ov(a,b);
+      if(o>0){moved=true;let dx=P[j].x-P[i].x,dy=P[j].y-P[i].y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;const m=Math.min(6,1+o/400);
+        P[i].x-=dx*m;P[i].y-=dy*m;P[j].x+=dx*m;P[j].y+=dy*m}}
+    for(const p of P){p.x=Math.max(R+6,Math.min(1000-R-6,p.x));p.y=Math.max(R+6,Math.min(660-R-6,p.y))}
+    if(!moved)break}
+  return P.map(p=>[p.id,p.label,Math.round(p.x),Math.round(p.y)]);
+}
+function areaItems(id){return I.filter(i=>i.area===id&&inRun(i))}
+function renderStats(){
+  const pool=I.filter(inRun);
+  const by=c=>{const a=pool.filter(i=>i.cat===c);return [a.filter(i=>got[i.id]).length,a.length]};
+  const cells=[['Overall',[pool.filter(i=>got[i.id]).length,pool.length]],['Raccoons',by('raccoon')],['Pouches',by('pouch')],['Trophies',by('trophy')]];
+  $('#stats').innerHTML=cells.map(([n,[a,b]])=>`<div class="stat"><b>${a}/${b}</b><span>${n}</span></div>`).join('');
+}
+function renderTabs(){
+  $('#tabs').innerHTML=AREAS.map(a=>{const left=areaItems(a.id).filter(i=>!got[i.id]).length;return `<button role="tab" aria-selected="${a.id===st.area}" data-a="${a.id}">${esc(a.tab)}<i>${left?left+' left':'✓'}</i></button>`}).join('');
+}
+function renderMap(){
+  const A0=AREAS.find(a=>a.id===st.area);const A=Object.assign({},A0,{z:layout(A0,innerWidth<600)});
+  $('#mt').innerHTML=`<span>${esc(A.sub)}</span>${esc(A.name)}`;
+  const svg=$('#map');
+  let s=bg()+rooms(A);
+  svg.innerHTML=s;
+  // DNA helix layer, behind markers
+  drawers=[markDraw];
+  drawers.push(makeHelix(svg,{x0:-40,x1:1040,cy:330,amp:92,wave:360,step:6,rung:18,width:5,vertical:false,col1:'#e8913a',col2:'#7fc4d9',op:.32}));
+  let n=`<polyline points="${A.z.map(z=>z[2]+','+z[3]).join(' ')}" fill="none" stroke="#8a5a28" stroke-width="3" stroke-dasharray="10 10"/>`;
+  A.z.forEach(([id,label,x,y])=>{
+    const it=I.filter(i=>i.area===A.id&&i.zone===id&&inRun(i));const left=it.filter(i=>!got[i.id]);const miss=left.some(i=>i.miss);
+    const sm=innerWidth<600,R=sm?46:33,ly=y>560?y-(sm?70:54):y+(sm?84:60);
+    const anc=x>850?'end':x<150?'start':'middle',lx=x>850?x+R:x<150?x-R:x;
+    n+=`<g class="node${st.zone===id?' sel':''}${left.length?'':' done'}" data-z="${id}" tabindex="0" role="button" aria-label="${esc(label)}: ${left.length} left">
+      <circle class="halo" cx="${x}" cy="${y}" r="${R+8}"/><circle class="ring" cx="${x}" cy="${y}" r="${R}"/>
+      <text class="num" x="${x}" y="${y+1}">${it.length?(left.length||'✓'):'–'}</text>
+      ${miss?`<circle class="miss" cx="${x+R*.75}" cy="${y-R*.75}" r="${sm?13:9}"/>`:''}
+      <text class="lbl" x="${lx}" y="${ly}" text-anchor="${anc}">${esc(label)}</text></g>`;
+  });
+  const g=document.createElementNS(NS,'g');g.innerHTML=n;svg.appendChild(g);
+  const v=document.createElementNS(NS,'rect');v.setAttribute('width','1000');v.setAttribute('height','660');v.setAttribute('fill','url(#vig)');v.setAttribute('pointer-events','none');svg.insertBefore(v,g);
+  startAnim();
+}
+function renderFilters(){
+  $('#runs').innerHTML='<span class="lab">Run</span>'+Object.entries(RUNS).map(([k,n])=>`<button data-r="${k}" aria-pressed="${st.run===k}">${n}</button>`).join('');
+  $('#cats').innerHTML=[['all','All']].concat(Object.entries(CATS).map(([k,v])=>[k,v[0]])).map(([k,n])=>`<button data-c="${k}" aria-pressed="${st.cat===k}">${esc(n)}</button>`).join('');
+  $('#shows').innerHTML=[['all','Everything'],['left','Still to find'],['got','Found'],['miss','Missable only']].map(([k,n])=>`<button data-s="${k}" aria-pressed="${st.show===k}">${n}</button>`).join('');
+}
+function filtered(){
+  const q=st.q.trim().toLowerCase();
+  return I.filter(i=>{
+    if(!inRun(i))return false;
+    if(q){if(!(i.name+' '+i.how+' '+CATS[i.cat][0]).toLowerCase().includes(q))return false}
+    else{if(i.area!==st.area)return false;if(st.zone&&i.zone!==st.zone)return false}
+    if(st.cat!=='all'&&i.cat!==st.cat)return false;
+    if(st.show==='left'&&got[i.id])return false;if(st.show==='got'&&!got[i.id])return false;
+    if(st.show==='miss'&&!i.miss)return false;return true});
+}
+function renderList(){
+  const A=AREAS.find(a=>a.id===st.area);const zl=st.zone?A.z.find(z=>z[0]===st.zone)[1]:null;const L=filtered();
+  const rn=st.run==='all'?'':` · ${RUNS[st.run]}`;
+  $('#scope').innerHTML=st.q.trim()?`<span>Searching <b>every area</b>${rn} · ${L.length} result${L.length===1?'':'s'}</span>`:`<span>Showing <b>${esc(zl||'all of '+A.name)}</b>${rn} · ${L.filter(i=>!got[i.id]).length} left of ${L.length}</span>`;
+  const zname=i=>{const a=AREAS.find(x=>x.id===i.area);return a.tab+' · '+a.z.find(z=>z[0]===i.zone)[1]};
+  $('#list').innerHTML=L.length?L.map(i=>`<li class="item${got[i.id]?' got':''}" style="--c:${CATS[i.cat][1]}">
+    <button class="box" data-i="${i.id}" aria-pressed="${!!got[i.id]}" aria-label="Mark ${esc(i.name)} done"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke="#0a1016" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg></button>
+    <div><div class="nm">${esc(i.name)}</div><div class="how">${esc(i.how)}</div>
+    <div class="tags"><span class="tag" style="color:${CATS[i.cat][1]}">${esc(CATS[i.cat][0])}</span><span class="tag">${esc(zname(i))}</span>${RNAME[i.run]?`<span class="tag ${RCLS[i.run]}">${RNAME[i.run]}</span>`:''}${i.miss?'<span class="tag m">Can be missed</span>':''}</div></div></li>`).join(''):`<li class="empty">Nothing here with these filters. ${st.show==='left'?'Area cleared.':''}</li>`;
+}
+function all(){renderStats();renderTabs();renderMap();renderFilters();renderList()}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;st.area=b.dataset.a;st.zone=null;st.q='';$('#q').value='';saveUI();history.replaceState(null,'','#'+st.area);all()});
+const pick=g=>{const z=g.dataset.z;st.zone=st.zone===z?null:z;st.q='';$('#q').value='';renderMap();renderList();if(innerWidth<980)$('#list').scrollIntoView({behavior:'smooth',block:'start'})};
+$('#map').addEventListener('click',e=>{const g=e.target.closest('.node');if(g)pick(g)});
+$('#map').addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g)}});
+$('#allz').addEventListener('click',()=>{st.zone=null;renderMap();renderList()});
+$('#runs').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){st.run=b.dataset.r;saveUI();all()}});
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){st.cat=b.dataset.c;renderFilters();renderList()}});
+$('#shows').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){st.show=st.show===b.dataset.s?'all':b.dataset.s;renderFilters();renderList()}});
+$('#q').addEventListener('input',e=>{st.q=e.target.value;renderList()});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const id=b.dataset.i;if(got[id])delete got[id];else got[id]=1;save();renderStats();renderTabs();renderMap();renderList()});
+$('#reset').addEventListener('click',()=>$('#confirm').classList.add('on'));
+$('#no').addEventListener('click',()=>$('#confirm').classList.remove('on'));
+$('#yes').addEventListener('click',()=>{got={};save();$('#confirm').classList.remove('on');all()});
+let rw=innerWidth<600;addEventListener('resize',()=>{const n=innerWidth<600;if(n!==rw){rw=n;renderMap()}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(AREAS.some(a=>a.id===h)&&h!==st.area){st.area=h;st.zone=null;all()}});
+all();
+}
+</script>
+</body>
+</html>
