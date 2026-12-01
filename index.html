@@ -25,6 +25,12 @@ hr{border:0;border-top:1px solid var(--gold2);margin:28px 0}
 .links a.s{border:1px solid var(--gold2);color:var(--gold)}
 .soon{color:var(--mut);font-size:14px}
 footer{margin-top:36px;color:var(--mut);font-size:14px}
+.sort{color:var(--mut);font-size:14px;margin:0 0 10px}
+.az{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 18px}
+.az a,.az span{min-width:32px;min-height:36px;display:inline-grid;place-items:center;border-radius:8px;font-weight:700;font-size:15px}
+.az a{color:var(--gold);border:1px solid var(--gold2);text-decoration:none}
+.az span{color:#4a4740}
+html{scroll-padding-top:16px}
 a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style>
 </head>
@@ -33,33 +39,50 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   <h1>GAME GUIDES</h1>
   <p class="lead">Checklist walkthroughs and interactive collectible maps. Each map saves your ticks in your own browser, separately for every game.</p>
   <hr>
-  <div class="grid">
-    <article class="g">
-      <span class="sys">Master Collection Vol. 2</span>
-      <h2>Metal Gear Solid 4</h2>
-      <p>Act-by-act checklist PDF plus a field map of every doll, iPod track, missable weapon, poster, ghost photo and photo reward.</p>
-      <div class="links"><a class="p" href="mgs4/">Field map</a><a class="s" href="mgs4/MGS4_Walkthrough.pdf">Walkthrough PDF</a></div>
+  <p class="sort">Guides are listed A–Z by game title.</p>
+  <nav class="az" aria-label="Jump to letter"><span>A</span><a href="#letter-B">B</a><a href="#letter-C">C</a><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span><span>K</span><span>L</span><a href="#letter-M">M</a><span>N</span><span>O</span><span>P</span><span>Q</span><a href="#letter-R">R</a><span>S</span><span>T</span><span>U</span><span>V</span><span>W</span><span>X</span><span>Y</span><a href="#letter-Z">Z</a></nav>
+  <div class="grid" id="grid">
+    <article class="g" data-title="Battlefield 6" id="letter-B">
+      <span class="sys">Campaign · PS5 / Xbox Series X|S / PC</span>
+      <h2>Battlefield 6</h2>
+      <p>Mission-by-mission checklist PDF plus a drone-camera recon map of all 30 dog tags, every mission achievement, the Expert challenges and campaign Easter eggs.</p>
+      <div class="links"><a class="p" href="bf6/">Drone map</a><a class="s" href="bf6/BF6_Campaign_Walkthrough.pdf">Walkthrough PDF</a></div>
     </article>
-    <article class="g">
-      <span class="sys">Switch 2 remake</span>
-      <h2>Zelda: Ocarina of Time</h2>
-      <p>Chapter-by-chapter checklist PDF plus a collectibles map of Hyrule: all 36 Heart Pieces, Great Fairies, upgrades, bottles, masks and Gold Skulltulas.</p>
-      <div class="links"><a class="p" href="oot/">Hyrule map</a><a class="s" href="oot/OoT_Walkthrough.pdf">Walkthrough PDF</a></div>
-    </article>
-    <article class="g">
+    <article class="g" data-title="Cyberpunk 2077" id="letter-C">
       <span class="sys">Base game + Phantom Liberty</span>
       <h2>Cyberpunk 2077</h2>
       <p>Chapter-by-chapter checklist PDF plus a Night City loot map: every missable, iconic weapon, hidden quest, free car and ending, plus the 2.5 update.</p>
       <div class="links"><a class="p" href="cyberpunk/">Night City map</a><a class="s" href="cyberpunk/Cyberpunk2077_Walkthrough.pdf">Walkthrough PDF</a></div>
     </article>
-    <article class="g">
+    <article class="g" data-title="Metal Gear Solid 4" id="letter-M">
+      <span class="sys">Master Collection Vol. 2</span>
+      <h2>Metal Gear Solid 4</h2>
+      <p>Act-by-act checklist PDF plus a field map of every doll, iPod track, missable weapon, poster, ghost photo and photo reward.</p>
+      <div class="links"><a class="p" href="mgs4/">Field map</a><a class="s" href="mgs4/MGS4_Walkthrough.pdf">Walkthrough PDF</a></div>
+    </article>
+    <article class="g" data-title="Resident Evil 2" id="letter-R">
       <span class="sys">2019 remake · Deluxe Edition</span>
       <h2>Resident Evil 2</h2>
       <p>Checklist PDF for all four runs (Leon A, Claire A, Leon B, Claire B) plus a case map of every Mr. Raccoon, hip pouch, safe code, missable and trophy.</p>
       <div class="links"><a class="p" href="re2/">Case map</a><a class="s" href="re2/RE2_Walkthrough.pdf">Walkthrough PDF</a></div>
     </article>
+    <article class="g" data-title="Zelda: Ocarina of Time" id="letter-Z">
+      <span class="sys">Switch 2 remake</span>
+      <h2>Zelda: Ocarina of Time</h2>
+      <p>Chapter-by-chapter checklist PDF plus a collectibles map of Hyrule: all 36 Heart Pieces, Great Fairies, upgrades, bottles, masks and Gold Skulltulas.</p>
+      <div class="links"><a class="p" href="oot/">Hyrule map</a><a class="s" href="oot/OoT_Walkthrough.pdf">Walkthrough PDF</a></div>
+    </article>
   </div>
   <footer>Unofficial fan guides, written from video walkthroughs and written guides; each guide notes its sources. Not affiliated with the games' publishers.</footer>
 </div>
+<script>
+{ // keep cards in A–Z order even if a new one is added out of place
+const g=document.getElementById("grid");
+const cards=[...g.children].sort((a,b)=>a.dataset.title.localeCompare(b.dataset.title,undefined,{sensitivity:"base",numeric:true}));
+cards.forEach(c=>{c.removeAttribute("id");g.appendChild(c)});
+const first={};cards.forEach(c=>{const L=c.dataset.title[0].toUpperCase();if(!first[L]){first[L]=c;c.id="letter-"+L}});
+document.querySelector(".az").innerHTML=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(L=>first[L]?`<a href="#letter-${L}">${L}</a>`:`<span>${L}</span>`).join("");
+}
+</script>
 </body>
 </html>

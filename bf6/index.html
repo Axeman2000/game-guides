@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BF6 Campaign Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: field-ops briefing, terse and practical, matching the BF6 walkthrough PDF.
+   IDEA: a recon drone feed hovering over each mission's area of operations.
+   PICTURE: original painted aerial terrain per mission seen through a live drone HUD; an orbital globe for the overview.
+   COLOUR and TYPE: the guide's olive-black ground, amber accent, red for missables, green for cleared; Anton + Barlow Condensed.
+   LAYOUT: title + counters, mission tabs, drone feed, then a filterable checklist; stacks on phones. */
+:root{color-scheme:dark;--bg:#0d0f0c;--panel:#151912;--panel2:#1c2118;--line:#2b3224;--ink:#e6e2d3;--dim:#9c9a8c;--amber:#e0a030;--red:#e0564f;--green:#7fae5a;--grey:#9aa3a3}
+:root[data-theme=light]{--bg:#efece2;--panel:#fbfaf5;--panel2:#f1eee3;--line:#d6d0bd;--ink:#1b1d17;--dim:#5f5d52;--amber:#a86a00;--red:#c0392b;--green:#4c7a2c;--grey:#5c6666;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Barlow Condensed",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(3vw,12px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-bottom:12px}
+.logo{width:54px;height:54px;flex:none}
+h1{font:400 clamp(30px,5vw,46px)/1.02 Anton,Impact,sans-serif;margin:0;letter-spacing:.3px;text-wrap:balance}
+h1 small{display:block;font:600 16px/1.2 "Barlow Condensed",sans-serif;color:var(--amber);letter-spacing:.4px}
+.counts{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.ct{background:var(--panel);border:1px solid var(--line);padding:6px 12px;min-width:92px}
+.ct b{display:block;font:400 24px/1.05 Anton,sans-serif;color:var(--amber)}
+.ct span{font-size:13px;color:var(--dim)}
+.bar{height:3px;background:var(--line);margin-top:4px}.bar i{display:block;height:100%;background:var(--amber)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.tab{flex:none;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);padding:6px 12px;min-height:44px;cursor:pointer;text-align:left;line-height:1.1}
+.tab b{display:block;font-weight:700;font-size:16px}.tab span{font-size:13px;color:var(--dim)}
+.tab[aria-selected=true]{border-color:var(--amber);background:var(--panel2);box-shadow:inset 0 -3px 0 var(--amber)}
+.tab.done span{color:var(--green)}
+.feedwrap{margin-top:8px;border:1px solid var(--line);background:#050605;position:relative}.feedwrap>.modes{top:40%}
+.feed{position:relative;aspect-ratio:3/2;overflow:hidden;background:#060806}
+.cam{position:absolute;inset:-4%;will-change:transform}
+.cam canvas{position:absolute;inset:0;width:100%;height:100%}
+.cam svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wps{position:absolute;inset:0}
+.wp{--r:15px;position:absolute;transform:translate(calc(-1 * var(--r)),-50%);display:flex;align-items:center;gap:6px;cursor:pointer;background:none;border:0;padding:0}
+.dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 "Barlow Condensed";background:rgba(10,12,9,.82);color:#f4e3b8;border:2px solid #e0a030;box-shadow:0 0 0 3px rgba(0,0,0,.35);position:relative;flex:none}
+.wp.miss .dot::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#e0564f;border:2px solid #0d0f0c}
+.wp.clear .dot{border-color:#7fae5a;color:#9fd27a}
+.wp.sel .dot{background:#e0a030;color:#0d0f0c}
+.lab{font:700 14px/1.1 "Barlow Condensed";color:#f2ecd8;background:rgba(8,10,7,.72);padding:2px 6px;white-space:nowrap;text-shadow:0 1px 2px #000}
+.wp.left{flex-direction:row-reverse;transform:translate(calc(-100% + var(--r)),-50%)}
+.hud{position:absolute;inset:0;pointer-events:none;color:#cfe8c0;font:600 13px/1.2 "Barlow Condensed";text-shadow:0 0 4px rgba(0,0,0,.9)}
+.hud .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+.hud canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.05}
+.hud .vig{position:absolute;inset:0;box-shadow:inset 0 0 90px 30px rgba(0,0,0,.65)}
+.hud .tl,.hud .tr,.hud .bl,.hud .br{position:absolute;padding:10px 14px}
+.tl{top:0;left:0}.tr{top:0;right:0;text-align:right}.bl{bottom:0;left:0}.br{bottom:0;right:0;text-align:right}
+.rec{color:#ff6a5f}.rec i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4b3f;margin-right:5px;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.ret{position:absolute;left:50%;top:50%;width:110px;height:110px;transform:translate(-50%,-50%);opacity:.55}
+.brk{position:absolute;inset:7px;border:2px solid rgba(207,232,192,.5);clip-path:polygon(0 0,18% 0,18% 3px,3px 3px,3px 18%,0 18%,0 82%,3px 82%,3px calc(100% - 3px),18% calc(100% - 3px),18% 100%,82% 100%,82% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 82%,100% 82%,100% 18%,calc(100% - 3px) 18%,calc(100% - 3px) 3px,82% 3px,82% 0,100% 0,100% 100%,0 100%)}
+.modes{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+.modes button{min-width:44px;min-height:34px;background:rgba(8,10,7,.75);border:1px solid #3b4632;color:#cfe8c0;font-weight:700;font-size:13px;cursor:pointer}
+.modes button[aria-pressed=true]{border-color:#e0a030;color:#e0a030}
+.feed.ir .cam canvas{filter:grayscale(1) contrast(1.5) brightness(1.05)}
+.feed.nv .cam canvas{filter:grayscale(1) sepia(1) hue-rotate(55deg) saturate(2.2) brightness(1.1) contrast(1.2)}
+.note{font-size:13px;color:var(--dim);padding:6px 10px;border-top:1px solid var(--line);background:var(--panel)}
+.brief{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;margin:14px 0 6px}
+.brief h2{font:400 clamp(24px,3.6vw,32px)/1.05 Anton,sans-serif;margin:0}
+.brief p{margin:2px 0 0;color:var(--dim);max-width:70ch}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.seg{display:flex;border:1px solid var(--line)}
+.seg button,.chip{background:var(--panel);border:0;padding:6px 12px;min-height:44px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--amber);color:#111}
+.chip{border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=false]{opacity:.45}
+.chip i{width:10px;height:10px;display:inline-block}
+input[type=search]{flex:1 1 200px;min-height:44px;padding:6px 12px;background:var(--panel);border:1px solid var(--line);font-size:16px}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.list{display:grid;gap:6px}
+.zone{font:400 17px/1.1 Anton,sans-serif;color:var(--amber);margin:12px 0 2px;letter-spacing:.3px}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c,var(--amber));padding:8px 12px 8px 6px}
+.it.sel{outline:1px solid var(--amber)}
+.it input{width:26px;height:26px;margin:6px auto;accent-color:var(--amber);cursor:pointer}
+.it h3{margin:0;font-size:18px;font-weight:700;line-height:1.2}
+.it h3 em{font-style:normal;font-size:13px;font-weight:700;padding:1px 6px;margin-right:6px;background:var(--c);color:#111;vertical-align:2px}
+.it p{margin:2px 0 0;color:var(--dim);font-size:16px}
+.it .flag{color:var(--red);font-weight:700;font-size:14px}
+.it.got{opacity:.5}.it.got h3{text-decoration:line-through}
+.empty{padding:24px;text-align:center;color:var(--dim);border:1px dashed var(--line)}
+footer{margin-top:24px;font-size:14px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:9}
+.dlg.on{display:grid}
+.dlg div{background:var(--panel);border:1px solid var(--amber);padding:20px;max-width:360px;margin:16px}
+.dlg h4{margin:0 0 6px;font:400 22px Anton,sans-serif}
+.dlg button{min-height:44px;padding:6px 16px;margin:10px 8px 0 0;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:700}
+.dlg .danger{background:var(--red);color:#fff;border-color:var(--red)}
+@media(max-width:600px){
+ body{font-size:16px}
+ .counts{margin-left:0;width:100%}.ct{flex:1;min-width:0}
+ .feed{aspect-ratio:4/3}
+ .wp{--r:18px}
+ .dot{width:36px;height:36px;font-size:17px}
+ .lab{font-size:15px}
+ .hud{font-size:12px}.tr .x{display:none}
+ .brief{grid-template-columns:1fr}
+ .feedwrap>.modes{position:static;transform:none;flex-direction:row;justify-content:flex-end;padding:6px 8px;background:var(--panel);border-top:1px solid var(--line)}
+ .modes button{flex:1}
+}
+@media(prefers-reduced-motion:reduce){.rec i{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <svg class="logo" viewBox="0 0 54 54" aria-hidden="true">
+    <circle cx="27" cy="27" r="24" fill="none" stroke="#3b4632" stroke-width="2"/>
+    <g id="lring"><path d="M27 3 A24 24 0 0 1 51 27" fill="none" stroke="#e0a030" stroke-width="3"/></g>
+    <path d="M27 14v8M27 32v8M14 27h8M32 27h8" stroke="#cfe8c0" stroke-width="2"/>
+    <circle id="ldot" cx="27" cy="27" r="3" fill="#ff4b3f"/>
+  </svg>
+  <h1><small>Battlefield 6 · campaign field map</small>Dog tags &amp; intel recon</h1>
+  <div class="counts" id="counts"></div>
+</header>
+
+<nav class="tabs" id="tabs" role="tablist" aria-label="Missions"></nav>
+
+<section class="feedwrap">
+  <div class="feed" id="feed">
+    <div class="cam" id="cam">
+      <canvas id="terrain" width="960" height="640" aria-hidden="true"></canvas>
+      <svg id="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="wps" id="wps"></div>
+    </div>
+    <div class="hud" aria-hidden="true">
+      <canvas id="noise" width="160" height="107"></canvas>
+      <div class="scan"></div><div class="vig"></div>
+      <div class="ret"><div class="brk"></div></div>
+      <div class="tl"><span class="rec"><i></i>REC</span> · UAV-3 RECON<br><span id="tAO">AO</span></div>
+      <div class="tr"><span id="tHdg">HDG 000</span> · <span id="tAlt">ALT 0000 FT</span><br><span class="x" id="tPos">00.0000N 000.0000E</span></div>
+      <div class="bl" id="tLock">NO TARGET</div>
+      <div class="br" id="tClock">00:00:00</div>
+    </div>
+  </div>
+  <div class="modes" role="group" aria-label="Camera mode">
+    <button data-m="day" aria-pressed="true">EO</button>
+    <button data-m="ir" aria-pressed="false">IR</button>
+    <button data-m="nv" aria-pressed="false">NV</button>
+  </div>
+  <div class="note">Original painted terrain, drawn for this guide. It is not the game's map, and positions are approximate, in mission order. Tap a waypoint to lock on and filter the list. A red dot means something there can be missed.</div>
+</section>
+
+<section class="brief" id="brief"></section>
+
+<div class="ctrls">
+  <div class="seg" role="group" aria-label="Show">
+    <button data-f="all" aria-pressed="true">All</button>
+    <button data-f="todo" aria-pressed="false">Still to find</button>
+    <button data-f="got" aria-pressed="false">Found</button>
+    <button data-f="miss" aria-pressed="false">Missable</button>
+  </div>
+  <input type="search" id="q" placeholder="Search every mission…" aria-label="Search">
+</div>
+<div class="ctrls" id="chips"></div>
+
+<div class="list" id="list"></div>
+
+<footer>
+  Unofficial fan guide. Battlefield is a trademark of Electronic Arts, and this page isn't affiliated with EA. All artwork is original, with no game screenshots, maps or logos. Built from community video walkthroughs and written guides (PowerPyx, Sportskeeda). Progress is saved in this browser only.
+  <br><a href="../" style="color:var(--amber)">← All guides</a> · <a href="BF6_Campaign_Walkthrough.pdf" style="color:var(--amber)">Walkthrough PDF</a>
+  <br><button id="reset" class="chip" style="margin-top:10px">Reset all progress</button>
+</footer>
+</div>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div>
+  <h4 id="dlgT">Reset everything?</h4>
+  <p>This clears every tick on this map, for all nine missions. You can't undo it.</p>
+  <button class="danger" id="yes">Reset</button><button id="no">Keep progress</button>
+</div></div>
+
+<script>
+{
+const CAT={tag:["Dog tag","#e0a030"],ach:["Achievement","#d9c27a"],chal:["Challenge","#7fae5a"],intel:["Intel","#9aa3a3"]};
+const MISS=[
+{id:"ov",n:"Overview",place:"Global theatre",who:"Campaign-wide",lat:30,lon:20,brief:"Nine missions across Georgia, Gibraltar, Egypt, New York and Tajikistan. Campaign-wide achievements, challenges and intel live here. Pick a mission tab to fly the drone over it."},
+{id:"m1",n:"Always Faithful",place:"Georgia",who:"Murphy",biome:"forest",seed:11,lat:42.05,lon:43.6,brief:"Prologue. A NATO base ambush, a turret escape, air strikes from the ridge, then C4 on a server site and a doomed evac.",
+ z:[["base","NATO base",14,76],["road","Escape road",30,60],["ridge","Sniper ridge",46,38],["site","Construction site",64,56],["roof","Site 2 roof · evac",78,32],["crash","Crash site",88,72]]},
+{id:"m2",n:"The Rock",place:"Gibraltar",who:"Gecko",biome:"rock",seed:21,lat:36.14,lon:-5.35,brief:"You play the sniper. Radar and AA guns on the Rock, with a long stretch through wartime tunnels and a museum.",
+ z:[["aa","Drop zone · AA gate",22,30],["chk","Checkpoint",34,50],["gate","Gatehouse tower",48,36],["tun","Tunnels & museum",58,58],["gov","Governor's Battery",72,40],["anne","Anne's Battery",82,64]]},
+{id:"m3",n:"Operation Gladius",place:"Gibraltar",who:"Murphy",biome:"coast",seed:31,lat:36.13,lon:-5.35,brief:"A beach landing on a turret, then up through town beside an armoured vehicle to retake City Hall.",
+ z:[["beach","Beach landing",16,80],["trench","Trenches",28,60],["plaza","Hilltop plaza",42,46],["alley","Alleys",56,60],["over","Overwatch roof",68,38],["hall","City Hall",84,26]]},
+{id:"m4",n:"Night Raid",place:"Cairo",who:"Murphy",biome:"desert",seed:41,lat:30.04,lon:31.24,brief:"Night-vision infiltration of a palace, then a running escape through the souk. Best mission for the pistol-only run.",
+ z:[["sewer","Sewers",12,78],["street","Streets",26,58],["palace","Palace",42,34],["pitch","Football pitch",60,24],["souk","Souk",70,56],["plaza","Plaza & armoury",86,74]]},
+{id:"m5",n:"No Sleep",place:"Brooklyn",who:"Carter",biome:"city",seed:51,lat:40.68,lon:-73.94,brief:"Night raid on a PAX cell: townhouses, a hidden HQ, a tunnel chase and a burning train.",
+ z:[["brief","Staging & briefing",12,82],["town","Townhouses",26,62],["roofs","Rooftops",38,42],["hq","PAX HQ",52,26],["tunnel","Train tunnel",64,50],["site","Construction site",78,70],["train","Bridge & train",88,30]]},
+{id:"m6",n:"Moving Mountains",place:"Brooklyn",who:"Dagger 1-3",biome:"park",seed:61,lat:40.66,lon:-73.97,brief:"Reach the President, clear drones, cross Prospect Park and the subway, then hold a riverside base.",
+ z:[["motor","Motorcade",10,40],["fire","Fire station",22,24],["park","Prospect Park",40,52],["arch","Endale Arch",54,34],["sub","Subway",66,66],["fob","Empire Fulton FOB",82,46],["car","Carousel",90,78]]},
+{id:"m7",n:"Nile Guard",place:"Egypt",who:"Al-Khatib",biome:"freeway",seed:71,lat:30.3,lon:31.4,brief:"A short tank push up the freeway, then on foot to a downed helicopter.",
+ z:[["fw","Freeway",12,80],["over","First overpass",28,62],["clover","Clover intersection",46,46],["alley","Alleys",62,40],["yard","Courtyards",76,28],["crash","Crash site",90,18]]},
+{id:"m8",n:"Operation Ember Strike",place:"Tajikistan",who:"Gecko",biome:"valley",seed:81,lat:38.6,lon:70.9,brief:"Drone recon and four SAM datalinks across a valley, ending with a push over the dam.",
+ z:[["start","Stronghold recon",12,84],["ruins","Ruined houses",24,64],["fort","Old fort",34,42],["links","Datalinks A·B·C",50,66],["goat","Goat-painting house",60,48],["hydro","Hydro plant",70,30],["hill","Sniper hill",82,54],["dam","Dam",88,16]]},
+{id:"m9",n:"Always Forward",place:"Tajikistan",who:"Murphy",biome:"base",seed:91,lat:38.4,lon:71.3,brief:"The final assault: two hypersonic launchers, a tank run, and the PAX commander's bunker.",
+ z:[["out","Outpost CA1",12,74],["look","Overlook",24,50],["tar","Tarmac",40,64],["alpha","Launcher Alpha",54,40],["bravo","Launcher Bravo",70,60],["tank","Tank route",80,30],["bunk","Bunker",90,66]]}
+];
+// [id, mission, zone, cat, name, how, missable]
+const ITEMS=[
+["a1","m1","base","ach","End of an Era","First room: turn around as soon as you can move. The toy dinosaur on the table by the window. It continues a dinosaur joke that started in Battlefield 3.",1],
+["c1","m1","road","chal","Expert 1 — no gun fired","Easiest difficulty. Stay in the vehicle, use knife and grenades and order the squad. In the helicopter, keep peeking out of cover without shooting until the cutscenes play.",0],
+["t1","m1","ridge","tag","Dog tag 01","Where you meet the sniper team above the tanks: a crate between two ammo boxes, left side.",0],
+["t2","m1","site","tag","Dog tag 02","Second C4 floor: go left to the pillar by the window. The tag is on a corkboard, pinned with a knife, on its far side.",0],
+["t3","m1","roof","tag","Dog tag 03","Top of the zip line, go left to the ammo cache. On a cinder block by a water jug and cups.",0],
+["i1","m1","crash","intel","Safe code & rumble","After the mission, Mills's safe code is 2002, the year the series began. At the end of that scene the controller rumble taps out the theme.",0],
+["t4","m2","aa","tag","Dog tag 04","Right after the skydive, turn back toward the AA gate. A small container on the ground, left side.",0],
+["a2","m2","tun","ach","Efficiency","In the museum, shoot every mannequin you pass. Some are disguised PAX. 10 count.",1],
+["t5","m2","tun","tag","Dog tag 05","Museum second wing: step over the rope, onto the table by the seated radio-operator figure.",0],
+["i2","m2","tun","intel","Museum soundtrack & Morse","Battlefield V's music plays, the narrator is Battlefield 1's announcer, and a blinking exhibit light flashes Morse code (not yet decoded).",0],
+["t6","m2","anne","tag","Dog tag 06","Second AAA gun, where you drop the helicopter: hanging inside the open ammo container.",0],
+["a3","m3","beach","ach","Deep-Six","First minute: shoot 3 floating mines (black, blinking red) with the boat turret.",1],
+["t7","m3","plaza","tag","Dog tag 07","Hilltop plaza: on a crate left of the mounted turret, by a radio. Go left. Pushing up the main street moves the checkpoint on.",1],
+["t8","m3","over","tag","Dog tag 08","On the way to the overwatch roof: rooftop table with wine bottles.",0],
+["t9","m3","hall","tag","Dog tag 09","City Hall: first room on the left, hanging from a knife on a poster. Or climb in through the open side window.",0],
+["a4","m4","sewer","ach","Sidearm Savant","Whole mission with pistols, knife and gadgets only, Regular or harder. The end RPG is allowed.",1],
+["c3","m4","sewer","chal","Expert 3 — pistol only","Counts in the same run as Sidearm Savant.",0],
+["t10","m4","palace","tag","Dog tag 10","Upper floor past the fire: take the left door, not the squad's breach. Back room, on a knife on the wall.",0],
+["t11","m4","pitch","tag","Dog tag 11","Football pitch on the way to the exfil: back-right corner by spray cans and a lantern.",0],
+["t12","m4","souk","tag","Dog tag 12","When the objective says \"Proceed to the plaza\": the T-shirt mannequin shop, round table on the right.",1],
+["t13","m4","plaza","tag","Dog tag 13","Basement armoury with the RPG: the wall left of the stairs, on a \"No PAX\" poster.",0],
+["t14","m5","brief","tag","Dog tag 14","Briefing building at the start: turn left to the desk with a coffee cup.",0],
+["a5","m5","town","ach","Looks Like a Nail","5 sledgehammer kills. You get the hammer at the basement door.",1],
+["c5","m5","town","chal","Expert 5 — 10 melee kills","The 5 hammer kills plus 5 more melee in the same mission.",0],
+["t15","m5","hq","tag","Dog tag 15","HQ war room after the call: turn around before the stairs, on the dark corkboard on the right.",0],
+["t16","m5","site","tag","Dog tag 16","Right after the tunnel crash: the container outside, inside on the right by a work light.",0],
+["a6","m6","motor","ach","Bullseye Blitz","6 headshot kills in a row, no body shots between. Use a scoped rifle on the opening upper floors.",1],
+["c4","m6","motor","chal","Expert 4 — 30 headshots","Carry on from Bullseye Blitz. The final waves also help. (The Rock works too.)",0],
+["t17","m6","fire","tag","Dog tag 17","Fire station kitchen at the back: on the counter by the donuts.",0],
+["t18","m6","park","tag","Dog tag 18","Construction hut by the excavator: on the floor between the chairs and boots.",0],
+["t19","m6","sub","tag","Dog tag 19","Last lit subway platform: under the map display, by a green bag and a bunny plush.",0],
+["t20","m6","fob","tag","Dog tag 20","On the way to the FOB, after you leave the vehicle: top of the stairs, beside a fallen soldier.",0],
+["a7","m7","over","ach","Roadside Assistance","Shoot the pillars of an overpass while an enemy tank is under it.",1],
+["t21","m7","yard","tag","Dog tag 21","First courtyard on foot: at the foot of the tree, by boots and black cases.",0],
+["t22","m7","yard","tag","Dog tag 22","The shop with an umbrella out front, inside on the right, on a \"No PAX\" poster. Get it before you walk up to the helicopter, which ends the mission.",1],
+["a8","m8","start","ach","Being Watched","Spot 20 enemies with the drone in total. Start at the opening recon.",1],
+["t23","m8","ruins","tag","Dog tag 23","Ruined houses left of the river: under the window of the east building.",0],
+["t24","m8","goat","tag","Dog tag 24","Between Bravo and Charlie: the small house with a goat painting by the door. On the box inside.",0],
+["t25","m8","hill","tag","Dog tag 25","Trail up the hill to the old sniper nest: on the chest opposite the M44 rifle.",0],
+["t26","m8","dam","tag","Dog tag 26","Last camp before the top of the dam, by the quad bikes: on a box behind the forklift.",0],
+["t27","m9","out","tag","Dog tag 27","CA1 garage at the end of the first outpost: on the ground by the middle truck.",0],
+["t28","m9","tar","tag","Dog tag 28","Past the tarmac, right of the third building's exit: cinder block by cones and sandbags.",0],
+["t29","m9","alpha","tag","Dog tag 29","Launcher Alpha's hangar: the big crate behind the missile, by a helmet.",0],
+["a9","m9","tank","ach","No Reinforcements","Shoot down the troop-drop helicopter with the tank.",1],
+["t30","m9","bunk","tag","Dog tag 30","Bunker, after the cutscene: green crates opposite the trailer with the lit doorway.",0],
+["g1","ov","","ach","Pack Leader","Collect all 30 dog tags. In Memoriam and the Dogs, Hounds & Wolves of War trophies are tied to the full set too.",0],
+["g2","ov","","ach","Campaign complete","Finish all nine missions on Regular or higher.",0],
+["g3","ov","","ach","Running totals","50 headshots, one 3-kill grenade, 10 vehicles destroyed. These usually come naturally.",0],
+["g4","ov","","chal","Expert 2 — never revived","Any mission on the easiest difficulty.",0],
+["g5","ov","","chal","Mission Complete 5","Finish the whole campaign on the hardest difficulty. The reward isn't confirmed.",0],
+["g6","ov","","intel","Bad Company post-it","The very first shot of the opening has a grinning-grenade doodle on the wall.",0],
+["g7","ov","","intel","Bipod knife & penguin","A bunk with a bipod on a knife and a \"promoted\" note, and a penguin-with-flamethrower sketch. The missions aren't confirmed.",0],
+["g8","ov","","intel","Boom boxes","Radios in several missions play classic Battlefield tracks.",0]
+];
+const KEY="bf6map-v1";
+let S={got:{},tab:"m1",f:"all",cats:{tag:1,ach:1,chal:1,intel:1},mode:"day"};
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let sel=null,q="";
+
+/* ---------- terrain painter ---------- */
+function rng(seed){let s=seed>>>0||1;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296}
+function makeNoise(seed){const r=rng(seed),P=[];for(let i=0;i<512;i++)P.push(r());
+  const v=(x,y)=>P[((x&255)+((y&255)*57))&511];
+  const sm=t=>t*t*(3-2*t);
+  const n=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=sm(x-xi),yf=sm(y-yi);
+    const a=v(xi,yi),b=v(xi+1,yi),c=v(xi,yi+1),d=v(xi+1,yi+1);return a+(b-a)*xf+(c-a)*yf+(a-b-c+d)*xf*yf};
+  return(x,y,o=5)=>{let s=0,a=.5,f=1,t=0;for(let i=0;i<o;i++){s+=a*n(x*f,y*f);t+=a;a*=.5;f*=2.03}return s/t}}
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const cache={};
+function paint(m){
+  if(cache[m.id])return cache[m.id];
+  const W=640,H=427,c=document.createElement("canvas");c.width=W;c.height=H;
+  const g=c.getContext("2d"),img=g.createImageData(W,H),N=makeNoise(m.seed),hm=new Float32Array(W*H),r=rng(m.seed*7);
+  const B=m.biome;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const u=x/W,v=y/H;let h=N(u*5,v*5*H/W,6);
+    if(B==="rock")h=h*.55+Math.max(0,1-Math.hypot((u-.58)/.32,(v-.48)/.42))*.75;
+    if(B==="valley"){const rv=.5+.12*Math.sin(v*7+1)+.06*Math.sin(u*13);h=h*.5+Math.min(1,Math.abs(u-rv)*2.4)*.6}
+    if(B==="forest"||B==="base")h=h*.7+(1-v)*.35;
+    hm[y*W+x]=h}
+  const water=(u,v,h)=>{
+    if(B==="rock")return h<.47;
+    if(B==="coast")return v>.86-.3*u+ .05*Math.sin(u*20) ;
+    if(B==="park")return u>.93-.03*Math.sin(v*9);
+    if(B==="city")return u>.95;
+    if(B==="freeway")return Math.abs(u-(.12+.08*Math.sin(v*4)))<.035;
+    if(B==="valley"){const rv=.5+.12*Math.sin(v*7+1)+.06*Math.sin(u*13);return Math.abs(u-rv)<.018||(v<.16&&u>.6)}
+    return false};
+  const PAL={
+    forest:[[54,74,40],[38,58,32],[92,88,70],[150,146,134]],
+    rock:[[120,112,86],[96,92,70],[140,132,110],[170,164,146]],
+    coast:[[150,136,104],[126,116,90],[110,104,84],[160,150,126]],
+    desert:[[176,150,108],[160,134,96],[190,168,126],[150,124,88]],
+    city:[[64,66,64],[56,58,58],[76,78,76],[90,90,88]],
+    park:[[66,68,64],[58,60,58],[78,80,76],[88,88,86]],
+    freeway:[[196,170,124],[178,150,108],[210,188,142],[160,136,98]],
+    valley:[[96,98,72],[78,86,60],[130,124,104],[176,172,160]],
+    base:[[120,108,86],[100,92,74],[140,130,108],[168,160,144]]}[B];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=y*W+x,h=hm[i],u=x/W,v=y/H;
+    const sx=(hm[i+(x<W-1?1:0)]-hm[i-(x>0?1:0)]),sy=(hm[i+(y<H-1?W:0)]-hm[i-(y>0?W:0)]);
+    let shade=1+(-sx*9-sy*6);
+    let col;
+    if(water(u,v,h)){const d=.5+N(u*30,v*30,2)*.3;col=B==="freeway"||B==="valley"?[40,70,74]:[22,44,56];col=col.map(c=>c*(.85+d*.3));shade=1}
+    else{const t=Math.min(1,Math.max(0,(h-.3)/.5));
+      col=t<.33?mix(PAL[0],PAL[1],t*3):t<.66?mix(PAL[1],PAL[2],(t-.33)*3):mix(PAL[2],PAL[3],(t-.66)*3);
+      const sp=N(u*60,v*60,2);col=col.map(c=>c*(.88+sp*.24))}
+    const o=i*4;img.data[o]=Math.min(255,col[0]*shade);img.data[o+1]=Math.min(255,col[1]*shade);img.data[o+2]=Math.min(255,col[2]*shade);img.data[o+3]=255}
+  g.putImageData(img,0,0);
+  // big canvas
+  const C=document.createElement("canvas");C.width=960;C.height=640;const k=C.getContext("2d");
+  k.imageSmoothingEnabled=true;k.drawImage(c,0,0,960,640);
+  const P=m.z.map(z=>[z[2]*9.6,z[3]*6.4]);
+  // park & urban grid
+  if(B==="city"||B==="park"){
+    if(B==="park"){k.fillStyle="#3e5a32";k.beginPath();k.ellipse(400,330,190,150,-.3,0,7);k.fill();}
+    for(let x=10;x<900;x+=58)for(let y=10;y<640;y+=46){
+      if(B==="park"&&Math.hypot((x-400)/200,(y-330)/160)<1)continue;
+      const w=46+r()*6,h=34+r()*4;k.fillStyle="rgba(0,0,0,.35)";k.fillRect(x+4,y+4,w,h);
+      const l=70+r()*40;k.fillStyle=`rgb(${l},${l-2},${l-6})`;k.fillRect(x,y,w,h);
+      for(let j=0;j<4;j++){k.fillStyle=`rgba(${120+r()*60},${110+r()*50},${90+r()*40},.5)`;k.fillRect(x+r()*w*.7,y+r()*h*.7,6+r()*10,5+r()*8)}}
+  }
+  if(B==="freeway"){k.strokeStyle="#55524a";k.lineWidth=16;k.beginPath();k.moveTo(60,640);k.bezierCurveTo(300,520,380,330,980,120);k.stroke();
+    k.beginPath();k.arc(440,300,70,0,7);k.stroke();k.strokeStyle="#d8c99a";k.lineWidth=1.5;k.setLineDash([10,10]);k.beginPath();k.moveTo(60,640);k.bezierCurveTo(300,520,380,330,980,120);k.stroke();k.setLineDash([])}
+  if(B==="valley"){k.strokeStyle="#cfcab8";k.lineWidth=10;k.beginPath();k.moveTo(590,140);k.lineTo(940,70);k.stroke()}
+  if(B==="base"){k.fillStyle="#4a4842";k.fillRect(300,360,260,90);k.strokeStyle="#c9c2a8";k.setLineDash([14,12]);k.lineWidth=2;k.beginPath();k.moveTo(300,405);k.lineTo(560,405);k.stroke();k.setLineDash([])}
+  // road along the route
+  k.lineCap="round";k.lineJoin="round";
+  const CP=P.slice(1).map((b,i)=>{const a=P[i];return[a[0]+(b[0]-a[0])*.5+(r()-.5)*60,a[1]+(b[1]-a[1])*.5+(r()-.5)*60]});
+  const road=(w,col,dash)=>{k.strokeStyle=col;k.lineWidth=w;k.setLineDash(dash||[]);k.beginPath();k.moveTo(P[0][0],P[0][1]);
+    for(let i=1;i<P.length;i++)k.quadraticCurveTo(CP[i-1][0],CP[i-1][1],P[i][0],P[i][1]);k.stroke();k.setLineDash([])};
+  const rc={city:"#3a3c3a",park:"#3a3c3a",desert:"#9c8a66",freeway:"#a08c66",coast:"#6e6a5c",rock:"#77705a",forest:"#6d6450",valley:"#7a7058",base:"#5e5a50"}[B];
+  road(16,"rgba(0,0,0,.35)");road(11,rc);road(1.5,"rgba(230,220,190,.35)",[8,10]);
+  // buildings scattered near zones
+  if(B!=="city"&&B!=="park"){
+    const dens={forest:6,rock:4,coast:12,desert:22,freeway:12,valley:5,base:10}[B];
+    for(const [x0,y0] of P)for(let j=0;j<dens;j++){
+      const x=x0+(r()-.5)*170,y=y0+(r()-.5)*120,w=12+r()*(B==="desert"?26:30),h=10+r()*20;
+      k.fillStyle="rgba(0,0,0,.4)";k.fillRect(x+3,y+3,w,h);
+      const base=B==="desert"||B==="freeway"?[200,182,146]:B==="coast"?[208,200,186]:[120,118,108];
+      {const f=.72+r()*.32;k.fillStyle=`rgb(${base.map(v=>v*f|0)})`}k.fillRect(x,y,w,h);
+      k.fillStyle="rgba(255,255,255,.12)";k.fillRect(x,y,w,2)}
+  }
+  if(B==="forest"||B==="valley"||B==="park"){for(let j=0;j<900;j++){const x=r()*960,y=r()*640;
+    if(B==="park"&&Math.hypot((x-400)/190,(y-330)/150)>1)continue;
+    if(B!=="park"&&hm[((y*H/640)|0)*W+((x*W/960)|0)]>.62)continue;
+    k.fillStyle=`rgba(${20+r()*20},${40+r()*24},${20+r()*14},.75)`;k.beginPath();k.arc(x,y,2+r()*4,0,7);k.fill()}}
+  // fires & smoke for atmosphere
+  for(let j=0;j<6;j++){const p=P[(r()*P.length)|0],x=p[0]+(r()-.5)*140,y=p[1]+(r()-.5)*100;
+    const gr=k.createRadialGradient(x,y,0,x,y,60);gr.addColorStop(0,"rgba(40,36,32,.45)");gr.addColorStop(1,"rgba(40,36,32,0)");k.fillStyle=gr;k.fillRect(x-60,y-60,120,120);
+    const gf=k.createRadialGradient(x,y,0,x,y,10);gf.addColorStop(0,"rgba(255,180,80,.95)");gf.addColorStop(1,"rgba(255,120,40,0)");k.fillStyle=gf;k.fillRect(x-10,y-10,20,20)}
+  // light grade
+  const lg=k.createLinearGradient(0,0,960,640);lg.addColorStop(0,"rgba(255,220,160,.08)");lg.addColorStop(1,"rgba(0,10,20,.22)");k.fillStyle=lg;k.fillRect(0,0,960,640);
+  cache[m.id]=C;return C}
+
+/* ---------- globe for overview ---------- */
+function drawGlobe(t){
+  const cv=$("terrain"),k=cv.getContext("2d"),W=960,H=640;k.fillStyle="#05070a";k.fillRect(0,0,W,H);
+  const rnd=rng(5);for(let i=0;i<220;i++){k.fillStyle=`rgba(220,230,255,${rnd()*.6})`;k.fillRect(rnd()*W,rnd()*H,1.2,1.2)}
+  const cx=W/2,cy=H/2,R=270,ctr=-12+38*Math.sin(t*.12),tilt=34*Math.PI/180;
+  const gl=k.createRadialGradient(cx-80,cy-90,40,cx,cy,R);gl.addColorStop(0,"#2a3a2a");gl.addColorStop(1,"#0b120d");
+  k.fillStyle=gl;k.beginPath();k.arc(cx,cy,R,0,7);k.fill();
+  const proj=(lat,lon)=>{const la=lat*Math.PI/180,lo=(lon-ctr)*Math.PI/180;
+    let x=Math.cos(la)*Math.sin(lo),y=Math.sin(la),z=Math.cos(la)*Math.cos(lo);
+    const y2=y*Math.cos(tilt)-z*Math.sin(tilt),z2=y*Math.sin(tilt)+z*Math.cos(tilt);return[cx+x*R,cy-y2*R,z2]};
+  k.strokeStyle="rgba(150,190,130,.22)";k.lineWidth=1;
+  for(let la=-60;la<=60;la+=30){k.beginPath();let pen=0;for(let lo=-180;lo<=180;lo+=4){const p=proj(la,lo);if(p[2]>0){pen?k.lineTo(p[0],p[1]):k.moveTo(p[0],p[1]);pen=1}else pen=0}k.stroke()}
+  for(let lo=-180;lo<180;lo+=30){k.beginPath();let pen=0;for(let la=-90;la<=90;la+=4){const p=proj(la,lo);if(p[2]>0){pen?k.lineTo(p[0],p[1]):k.moveTo(p[0],p[1]);pen=1}else pen=0}k.stroke()}
+  k.strokeStyle="rgba(224,160,48,.6)";k.lineWidth=2;k.beginPath();k.arc(cx,cy,R,0,7);k.stroke();
+  const pins=[["Georgia",42,43.6,"M1",1],["Gibraltar",36.1,-5.4,"M2 M3",-1],["Egypt",30.1,31.3,"M4 M7",-1],["New York",40.7,-74,"M5 M6",-1],["Tajikistan",38.5,71,"M8 M9",1]];
+  k.font="600 18px 'Barlow Condensed',sans-serif";
+  for(const [n,la,lo,ms,side] of pins){const p=proj(la,lo);if(p[2]<=0.05)continue;
+    const pulse=6+4*Math.sin(t*2);k.strokeStyle="rgba(224,160,48,.7)";k.beginPath();k.arc(p[0],p[1],pulse+6,0,7);k.stroke();
+    k.fillStyle="#e0a030";k.beginPath();k.arc(p[0],p[1],5,0,7);k.fill();
+    const tw=k.measureText(n+"  "+ms).width+12,x0=side>0?p[0]+14:p[0]-14-tw;
+    k.fillStyle="rgba(8,10,7,.78)";k.fillRect(x0,p[1]-12,tw,22);
+    k.fillStyle="#f2ecd8";k.fillText(n,x0+6,p[1]+5);k.fillStyle="#e0a030";k.fillText(ms,x0+12+k.measureText(n).width,p[1]+5)}
+}
+
+/* ---------- render ---------- */
+const mById=id=>MISS.find(m=>m.id===id);
+const itemsOf=id=>ITEMS.filter(i=>i[1]===id);
+function counts(){
+  const tags=ITEMS.filter(i=>i[3]==="tag"),ach=ITEMS.filter(i=>i[3]==="ach");
+  const n=a=>a.filter(i=>S.got[i[0]]).length;
+  const ct=(lab,a)=>`<div class="ct"><b>${n(a)}/${a.length}</b><span>${lab}</span><div class="bar"><i style="width:${n(a)/a.length*100}%"></i></div></div>`;
+  $("counts").innerHTML=ct("Dog tags",tags)+ct("Achievements",ach)+ct("Everything",ITEMS);
+  $("tabs").innerHTML=MISS.map((m,i)=>{const it=itemsOf(m.id),d=it.filter(x=>S.got[x[0]]).length;
+    return`<button class="tab${d===it.length?" done":""}" role="tab" id="tab-${m.id}" aria-selected="${S.tab===m.id}" data-t="${m.id}"><b>${i?("M"+i+" · "):""}${esc(m.n)}</b><span>${d}/${it.length} done</span></button>`}).join("")}
+function brief(){const m=mById(S.tab);
+  $("brief").innerHTML=`<div><h2>${esc(m.n)}</h2><p>${esc(m.brief)}</p></div><p>${esc(m.place)} · ${esc(m.who)}</p>`;
+  $("tAO").textContent="AO "+m.place.toUpperCase();
+  $("tPos").textContent=`${Math.abs(m.lat).toFixed(4)}${m.lat>=0?"N":"S"} ${Math.abs(m.lon).toFixed(4)}${m.lon>=0?"E":"W"}`}
+function map(){const m=mById(S.tab),svg=$("route"),wps=$("wps");
+  if(!m.z){svg.innerHTML="";wps.innerHTML="";return}
+  const cv=$("terrain");cv.getContext("2d").drawImage(paint(m),0,0);
+  const pts=m.z.map(z=>z[2]+","+z[3]).join(" ");
+  svg.innerHTML=`<polyline points="${pts}" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="1.1" vector-effect="non-scaling-stroke" style="stroke-width:6px"/><polyline points="${pts}" fill="none" stroke="#e0a030" stroke-dasharray="6 6" vector-effect="non-scaling-stroke" style="stroke-width:2.5px"/>`;
+  wps.innerHTML=m.z.map(z=>{const it=ITEMS.filter(i=>i[1]===m.id&&i[2]===z[0]);if(!it.length)return"";
+    const left=it.filter(i=>!S.got[i[0]]),miss=left.some(i=>i[6]);
+    return`<button class="wp${z[2]>68?" left":""}${miss?" miss":""}${!left.length?" clear":""}${sel===z[0]?" sel":""}" data-z="${z[0]}" style="left:${z[2]}%;top:${z[3]}%" aria-label="${esc(z[1])}: ${left.length} left"><span class="dot">${left.length||"✓"}</span><span class="lab">${esc(z[1])}</span></button>`}).join("");
+  requestAnimationFrame(declutter);
+  $("tLock").textContent=sel?("TGT LOCK · "+m.z.find(z=>z[0]===sel)[1].toUpperCase()):"NO TARGET"}
+function declutter(){ // flip labels that run off the edge, then push overlapping labels apart vertically
+  const fr=$("feed").getBoundingClientRect();
+  $("wps").querySelectorAll(".wp").forEach(w=>{const r=w.getBoundingClientRect();
+    if(r.right>fr.right-6&&!w.classList.contains("left"))w.classList.add("left");
+    else if(r.left<fr.left+6&&w.classList.contains("left"))w.classList.remove("left")});
+  const els=[...$("wps").querySelectorAll(".lab")];els.forEach(e=>e.style.transform="");
+  for(let pass=0;pass<8;pass++){let moved=0;const R=els.map(e=>e.getBoundingClientRect());
+    for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){const a=R[i],b=R[j];
+      if(a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom){const d=(Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top))/2+2,
+        up=a.top<b.top;const sh=(e,v)=>{const cur=parseFloat((e.style.transform.match(/-?\d+(\.\d+)?/)||[0])[0]);e.style.transform=`translateY(${cur+v}px)`};
+        sh(els[i],up?-d:d);sh(els[j],up?d:-d);moved=1}}if(!moved)break}}
+function list(){
+  const m=mById(S.tab);let it=q?ITEMS.filter(i=>(i[4]+" "+i[5]+" "+(mById(i[1]).n)).toLowerCase().includes(q)):itemsOf(S.tab);
+  if(sel&&!q)it=it.filter(i=>i[2]===sel);
+  it=it.filter(i=>S.cats[i[3]]&&(S.f==="all"||(S.f==="todo"&&!S.got[i[0]])||(S.f==="got"&&S.got[i[0]])||(S.f==="miss"&&i[6])));
+  if(!it.length){$("list").innerHTML=`<div class="empty">${q?"No matches. Try another word.":"Nothing here with these filters."}${sel?" Tap the waypoint again to clear the lock.":""}</div>`;return}
+  let out="",last="";
+  for(const i of it){const mm=mById(i[1]),z=mm.z?mm.z.find(z=>z[0]===i[2]):null,head=q?mm.n:(z?z[1]:"Campaign-wide");
+    if(head!==last){out+=`<div class="zone">${esc(head)}</div>`;last=head}
+    const [lab,c]=CAT[i[3]];
+    out+=`<label class="it${S.got[i[0]]?" got":""}" style="--c:${c}"><input type="checkbox" data-id="${i[0]}"${S.got[i[0]]?" checked":""}><div><h3><em>${lab}</em>${esc(i[4])}</h3><p>${esc(i[5])}</p>${i[6]?'<div class="flag">● Can be missed in this run</div>':""}</div></label>`}
+  $("list").innerHTML=out}
+function chips(){$("chips").innerHTML=Object.entries(CAT).map(([k,[l,c]])=>`<button class="chip" data-c="${k}" aria-pressed="${!!S.cats[k]}"><i style="background:${c}"></i>${l}</button>`).join("")}
+function all(){counts();brief();map();list();chips();
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===S.f));
+  document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===S.mode));
+  $("feed").className="feed"+(S.mode!=="day"?" "+S.mode:"")}
+
+/* ---------- events ---------- */
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;S.tab=b.dataset.t;sel=null;save();all();b.scrollIntoView({block:"nearest",inline:"nearest"})});
+$("wps").addEventListener("click",e=>{const b=e.target.closest(".wp");if(!b)return;sel=sel===b.dataset.z?null:b.dataset.z;map();list()});
+$("list").addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)S.got[id]=1;else delete S.got[id];save();counts();map();list()});
+document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.f=b.dataset.f;save();all()});
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.cats[b.dataset.c]=S.cats[b.dataset.c]?0:1;save();chips();list()});
+document.querySelector(".modes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mode=b.dataset.m;save();all()});
+$("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();list()});
+$("reset").addEventListener("click",()=>$("dlg").classList.add("on"));
+$("no").addEventListener("click",()=>$("dlg").classList.remove("on"));
+$("yes").addEventListener("click",()=>{S.got={};save();$("dlg").classList.remove("on");all()});
+addEventListener("keydown",e=>{if(e.key==="Escape")$("dlg").classList.remove("on")});
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(declutter,120)});
+
+/* ---------- drone camera loop ---------- */
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const nz=$("noise").getContext("2d"),nimg=nz.createImageData(160,107);
+let t0=performance.now(),lastN=0,raf=0;
+function frame(now){const t=(now-t0)/1000;
+  const cam=$("cam");
+  if(!reduce){cam.style.transform=`translate(${Math.sin(t*.09)*1.3}%,${Math.cos(t*.07)*1.1}%) scale(${1.02+.015*Math.sin(t*.05)}) rotate(${Math.sin(t*.04)*.35}deg)`;
+    if(now-lastN>90){for(let i=0;i<nimg.data.length;i+=4){const v=Math.random()*255;nimg.data[i]=nimg.data[i+1]=nimg.data[i+2]=v;nimg.data[i+3]=255}nz.putImageData(nimg,0,0);lastN=now}
+    const lr=$("lring");lr.setAttribute("transform",`rotate(${(t*90)%360} 27 27)`)}
+  $("tHdg").textContent="HDG "+String(Math.round(((200+Math.sin(t*.05)*40)%360+360)%360)).padStart(3,"0");
+  $("tAlt").textContent="ALT "+String(Math.round(2400+Math.sin(t*.08)*60)).padStart(4,"0")+" FT";
+  const d=new Date();$("tClock").textContent=d.toTimeString().slice(0,8)+" LCL";
+  if(S.tab==="ov")drawGlobe(reduce?0:t);
+  raf=requestAnimationFrame(frame)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAnimationFrame(raf);else raf=requestAnimationFrame(frame)});
+all();raf=requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

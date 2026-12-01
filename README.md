@@ -1,20 +1,21 @@
 # Game Guides
 
-Checklist walkthroughs (PDF) and interactive collectible maps, one folder per game.
+Checklist walkthroughs (PDF) and interactive collectible maps, one folder per game. Listed A–Z by game title, here and on the site.
 
 | Game | Map | Walkthrough |
 |---|---|---|
-| Metal Gear Solid 4 (Master Collection Vol. 2) | [`mgs4/`](mgs4/) | [`mgs4/MGS4_Walkthrough.pdf`](mgs4/MGS4_Walkthrough.pdf) |
-| Zelda: Ocarina of Time (Switch 2) | [`oot/`](oot/) | [`oot/OoT_Walkthrough.pdf`](oot/OoT_Walkthrough.pdf) |
+| Battlefield 6 (campaign) | [`bf6/`](bf6/) | [`bf6/BF6_Campaign_Walkthrough.pdf`](bf6/BF6_Campaign_Walkthrough.pdf) |
 | Cyberpunk 2077 + Phantom Liberty | [`cyberpunk/`](cyberpunk/) | [`cyberpunk/Cyberpunk2077_Walkthrough.pdf`](cyberpunk/Cyberpunk2077_Walkthrough.pdf) |
+| Metal Gear Solid 4 (Master Collection Vol. 2) | [`mgs4/`](mgs4/) | [`mgs4/MGS4_Walkthrough.pdf`](mgs4/MGS4_Walkthrough.pdf) |
 | Resident Evil 2 (2019 remake) | [`re2/`](re2/) | [`re2/RE2_Walkthrough.pdf`](re2/RE2_Walkthrough.pdf) |
+| Zelda: Ocarina of Time (Switch 2) | [`oot/`](oot/) | [`oot/OoT_Walkthrough.pdf`](oot/OoT_Walkthrough.pdf) |
 
 ## Adding a new game
 
 1. Make a folder named after the game (short, lowercase, e.g. `eldenring/`).
 2. Put the map in it as `index.html` and the walkthrough PDF beside it.
 3. Give the map its own save key in `localStorage` (e.g. `eldenring-map-v1`). Every map on this site shares one browser storage, so two maps with the same key would overwrite each other's progress.
-4. Add a card to the root `index.html` and a row to this table.
+4. Add a card to the root `index.html` (with `data-title="Game Title"`) and a row to this table, both in alphabetical order. The home page also re-sorts cards A–Z on load and rebuilds its A–Z letter bar automatically.
 
 ## Viewing
 
