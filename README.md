@@ -6,7 +6,7 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 |---|---|---|
 | Metal Gear Solid 4 (Master Collection Vol. 2) | [`mgs4/`](mgs4/) | [`mgs4/MGS4_Walkthrough.pdf`](mgs4/MGS4_Walkthrough.pdf) |
 | Zelda: Ocarina of Time (Switch 2) | [`oot/`](oot/) | coming soon |
-| Cyberpunk 2077 + Phantom Liberty | coming soon | coming soon |
+| Cyberpunk 2077 + Phantom Liberty | coming soon | [`cyberpunk/Cyberpunk2077_Walkthrough.pdf`](cyberpunk/Cyberpunk2077_Walkthrough.pdf) |
 
 ## Adding a new game
 
