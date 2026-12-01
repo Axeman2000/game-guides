@@ -7,7 +7,7 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 | Battlefield 6 (campaign) | [`bf6/`](bf6/) | [`bf6/BF6_Campaign_Walkthrough.pdf`](bf6/BF6_Campaign_Walkthrough.pdf) |
 | Cyberpunk 2077 + Phantom Liberty | [`cyberpunk/`](cyberpunk/) | [`cyberpunk/Cyberpunk2077_Walkthrough.pdf`](cyberpunk/Cyberpunk2077_Walkthrough.pdf) |
 | Fallout 4 (Anniversary Edition) | [`fallout4/`](fallout4/) | [`fallout4/Fallout4_AE_Walkthrough.pdf`](fallout4/Fallout4_AE_Walkthrough.pdf) |
-| Genshin Impact (7.2, Vol. 1 Mondstadt & Liyue, Vol. 2 Inazuma & Sumeru) | [`genshin/`](genshin/) | [`Vol. 1`](genshin/Genshin_Vol1_Walkthrough.pdf) · [`Vol. 2`](genshin/Genshin_Vol2_Walkthrough.pdf) |
+| Genshin Impact (7.2, Vol. 1 Mondstadt & Liyue, Vol. 2 Inazuma & Sumeru, Vol. 3 Fontaine & Natlan) | [`genshin/`](genshin/) | [`Vol. 1`](genshin/Genshin_Vol1_Walkthrough.pdf) · [`Vol. 2`](genshin/Genshin_Vol2_Walkthrough.pdf) · [`Vol. 3`](genshin/Genshin_Vol3_Walkthrough.pdf) |
 | Metal Gear Solid 4 (Master Collection Vol. 2) | [`mgs4/`](mgs4/) | [`mgs4/MGS4_Walkthrough.pdf`](mgs4/MGS4_Walkthrough.pdf) |
 | Resident Evil 2 (2019 remake) | [`re2/`](re2/) | [`re2/RE2_Walkthrough.pdf`](re2/RE2_Walkthrough.pdf) |
 | Zelda: Link's Awakening (Switch remake) | [`linksawakening/`](linksawakening/) | [`linksawakening/Links_Awakening_Walkthrough.pdf`](linksawakening/Links_Awakening_Walkthrough.pdf) |
