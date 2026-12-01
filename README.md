@@ -6,6 +6,7 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 |---|---|---|
 | Battlefield 6 (campaign) | [`bf6/`](bf6/) | [`bf6/BF6_Campaign_Walkthrough.pdf`](bf6/BF6_Campaign_Walkthrough.pdf) |
 | Cyberpunk 2077 + Phantom Liberty | [`cyberpunk/`](cyberpunk/) | [`cyberpunk/Cyberpunk2077_Walkthrough.pdf`](cyberpunk/Cyberpunk2077_Walkthrough.pdf) |
+| Fallout 4 (Anniversary Edition) | [`fallout4/`](fallout4/) | [`fallout4/Fallout4_AE_Walkthrough.pdf`](fallout4/Fallout4_AE_Walkthrough.pdf) |
 | Metal Gear Solid 4 (Master Collection Vol. 2) | [`mgs4/`](mgs4/) | [`mgs4/MGS4_Walkthrough.pdf`](mgs4/MGS4_Walkthrough.pdf) |
 | Resident Evil 2 (2019 remake) | [`re2/`](re2/) | [`re2/RE2_Walkthrough.pdf`](re2/RE2_Walkthrough.pdf) |
 | Zelda: Link's Awakening (Switch remake) | [`linksawakening/`](linksawakening/) | [`linksawakening/Links_Awakening_Walkthrough.pdf`](linksawakening/Links_Awakening_Walkthrough.pdf) |
@@ -23,4 +24,4 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 With GitHub Pages turned on (Settings → Pages → Deploy from branch → `main` / root), the site is at
 `https://axeman2000.github.io/game-guides/`.
 
-Unofficial fan guides. Each guide notes where its information came from. No game art, logos or screenshots are included.
+Unofficial fan guides. Each guide notes where its information came from. No game art or logos are included; a cover may use a screenshot from my own playthrough.
