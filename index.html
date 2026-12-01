@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Guides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans+Condensed:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0c;--card:#151518;--line:#2a2a30;--gold:#d4af37;--gold2:#8c7424;--ink:#ece7da;--mut:#9c968a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans Condensed",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(28px,6vw,64px) max(4vw,16px)}
+h1{font:400 clamp(40px,8vw,72px)/1 Anton,Impact,sans-serif;margin:0;text-wrap:balance}
+.lead{color:var(--mut);max-width:60ch;margin:12px 0 0}
+hr{border:0;border-top:1px solid var(--gold2);margin:28px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.g h2{font:400 28px/1.05 Anton,sans-serif;margin:0}
+.g p{margin:0;color:#cfc9bb;font-size:15.5px}
+.g .sys{color:var(--gold);font-size:14px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;text-decoration:none;font-weight:700}
+.links a.p{background:var(--gold);color:#0b0b0c}
+.links a.s{border:1px solid var(--gold2);color:var(--gold)}
+.soon{color:var(--mut);font-size:14px}
+footer{margin-top:36px;color:var(--mut);font-size:14px}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>GAME GUIDES</h1>
+  <p class="lead">Checklist walkthroughs and interactive collectible maps. Each map saves your ticks in your own browser, separately for every game.</p>
+  <hr>
+  <div class="grid">
+    <article class="g">
+      <span class="sys">Master Collection Vol. 2</span>
+      <h2>Metal Gear Solid 4</h2>
+      <p>Act-by-act checklist PDF plus a field map of every doll, iPod track, missable weapon, poster, ghost photo and photo reward.</p>
+      <div class="links"><a class="p" href="mgs4/">Field map</a><a class="s" href="mgs4/MGS4_Walkthrough.pdf">Walkthrough PDF</a></div>
+    </article>
+    <article class="g">
+      <span class="sys">Switch 2 remake</span>
+      <h2>Zelda: Ocarina of Time</h2>
+      <p>Collectibles map of Hyrule: Heart Pieces, Great Fairies, upgrades, bottles, masks and Gold Skulltulas.</p>
+      <div class="links"><a class="p" href="oot/">Hyrule map</a></div>
+      <span class="soon">Walkthrough PDF coming soon.</span>
+    </article>
+    <article class="g">
+      <span class="sys">Base game + Phantom Liberty</span>
+      <h2>Cyberpunk 2077</h2>
+      <p>Loot map and walkthrough for Night City and Dogtown.</p>
+      <span class="soon">Coming soon.</span>
+    </article>
+  </div>
+  <footer>Unofficial fan guides, written from YouTube walkthroughs credited inside each guide. Not affiliated with the games' publishers.</footer>
+</div>
+</body>
+</html>

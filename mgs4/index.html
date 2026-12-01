@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MGS4 Field Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans+Condensed:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a soldier's field kit — terse, tactical, quietly premium; a tool you use mid-mission.
+   IDEA: the Solid Eye's radar overlay: each Act is a radar sheet with gold waypoints you tap open.
+   PICTURE: an original schematic map per Act (ruins, jungle, streets, snowfield, ship hull) on radar rings, gold hex waypoints with "left to find" counts, a dashed route between them.
+   COLOUR and TYPE: black field, gold accent, warm off-white text, red only for missables; Anton titles, IBM Plex Sans Condensed body.
+   LAYOUT: title + progress strip, act tabs, then map and checklist side by side on wide screens; stacked map, filters, list on iPad portrait and phones. */
+:root{color-scheme:dark;--bg:#0b0b0c;--card:#151518;--card2:#1c1c21;--line:#2a2a30;--gold:#d4af37;--gold2:#8c7424;--ink:#ece7da;--mut:#9c968a;--red:#e0533f;--green:#6fbf73}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Condensed",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(3vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--gold2);padding-bottom:14px}
+h1{font:400 clamp(32px,6vw,48px)/1.02 Anton,Impact,sans-serif;margin:0;letter-spacing:.5px;text-wrap:balance}
+h1 small{display:block;font:500 15px/1.4 "IBM Plex Sans Condensed",sans-serif;color:var(--gold);letter-spacing:0}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:92px}
+.stat b{font:400 22px/1.1 Anton,sans-serif;color:var(--gold);display:block}
+.stat span{font-size:13px;color:var(--mut)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 10px;scrollbar-width:none}
+.tabs button{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer;font-weight:500;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--gold);color:#0b0b0c;border-color:var(--gold)}
+.tabs button i{font-style:normal;opacity:.7;margin-left:6px;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:sticky;top:10px;background:#0e0e10;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+@media(max-width:980px){.mapbox{position:relative;top:0}}
+.mapbox svg{display:block;width:100%;height:auto}
+.maphead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.maphead h2{font:400 22px/1.1 Anton,sans-serif;margin:0}
+.maphead h2 span{color:var(--gold);font:500 14px "IBM Plex Sans Condensed",sans-serif;display:block}
+.chipbtn{background:transparent;border:1px solid var(--gold2);color:var(--gold);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer}
+.node{cursor:pointer}
+.node .hex{fill:#141210;stroke:var(--gold);stroke-width:2.5;transition:fill .2s}
+.node:hover .hex,.node.sel .hex{fill:var(--gold)}
+.node.sel .num,.node:hover .num{fill:#0b0b0c}
+.node .num{fill:var(--gold);font:400 22px Anton,sans-serif;text-anchor:middle;dominant-baseline:central}
+.node.done .hex{stroke:var(--green)}.node.done .num{fill:var(--green)}
+.node .lbl{fill:var(--ink);font:600 19px "IBM Plex Sans Condensed",sans-serif;paint-order:stroke;stroke:#0b0b0c;stroke-width:6px;stroke-linejoin:round}
+.node .miss{fill:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tools{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.row button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px;min-height:40px;cursor:pointer;font-size:14px}
+.row button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#1a170d}
+input[type=search]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:16px;min-height:46px}
+.scope{font-size:14px;color:var(--mut);display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.scope b{color:var(--ink)}
+ul.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c,var(--gold));border-radius:10px;padding:10px 12px 10px 8px}
+.item.got{opacity:.55}.item.got .nm{text-decoration:line-through;text-decoration-color:var(--gold2)}
+.box{width:44px;height:44px;border-radius:8px;border:2px solid var(--gold2);background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.box svg{width:22px;height:22px;opacity:0}
+.got .box{background:var(--gold);border-color:var(--gold)}.got .box svg{opacity:1}
+.nm{font-weight:700;font-size:16.5px;line-height:1.3}
+.how{color:#cfc9bb;font-size:15px;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{font-size:12.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.tag.m{border-color:var(--red);color:var(--red)}.tag.n{border-color:var(--gold2);color:var(--gold)}
+@media(max-width:600px){.node .lbl{font-size:31px;stroke-width:9px}.node .num{font-size:32px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.stat{min-width:0;padding:6px 8px}.stat b{font-size:19px}}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
+footer{margin-top:28px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);padding-top:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#confirm{display:none;gap:8px;align-items:center}
+#confirm.on{display:flex}
+#confirm button{min-height:40px;border-radius:8px;padding:6px 12px;cursor:pointer;border:1px solid var(--line);background:var(--card)}
+#confirm .yes{border-color:var(--red);color:var(--red)}
+@media(prefers-reduced-motion:no-preference){.sweep{animation:spin 9s linear infinite;transform-origin:500px 330px}@keyframes spin{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>MGS4 FIELD MAP<small>Master Collection Vol. 2 · collectibles &amp; missables by Act</small></h1>
+  <div class="stats" id="stats"></div>
+</header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Acts"></nav>
+<div class="grid">
+  <section class="mapbox" aria-label="Map">
+    <div class="maphead"><h2 id="mt"></h2><button class="chipbtn" id="allz">Whole act</button></div>
+    <svg id="map" viewBox="0 0 1000 660" role="img" aria-label="Schematic map of the act"></svg>
+    <div class="legend"><span><i style="background:var(--gold)"></i>Waypoint: items left</span><span><i style="background:var(--green)"></i>Cleared</span><span><i style="background:var(--red)"></i>Has a missable</span><span>Original schematic, not the in-game map</span></div>
+  </section>
+  <section aria-label="Checklist">
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search: doll, chaff, Sailor, poster…" aria-label="Search items">
+      <div class="row" id="cats"></div>
+      <div class="row" id="shows"></div>
+      <div class="scope" id="scope"></div>
+    </div>
+    <ul class="items" id="list"></ul>
+  </section>
+</div>
+<footer>
+  <span>Built from the same video research as the MGS4 field guide PDF. Progress saves in this browser only.</span>
+  <span><button class="chipbtn" id="reset">Reset progress</button> <span id="confirm">Clear every tick? <button class="yes" id="yes">Clear</button><button id="no">Keep</button></span></span>
+</footer>
+</div>
+<script>
+{
+const CATS={doll:['Dolls','#e0533f'],ipod:['iPod','#d4af37'],gear:['Weapons & gear','#6fbf73'],poster:['Posters & ghosts','#b9a6e8'],camo:['Face camo','#7fc4d9'],photo:['Photo rewards','#e3a15c'],secret:['Trophies & secrets','#a8a8b3']};
+const ACTS=[
+ {id:'nomad',tab:'Nomad',name:'The Nomad',sub:'Mission briefings 1–5',art:'nomad',z:[['b1','Briefing 1',140,330],['b2','Briefing 2',320,190],['b3','Briefing 3',500,330],['b4','Briefing 4',680,190],['b5','Briefing 5',860,330]]},
+ {id:'a1',tab:'Act 1',name:'Liquid Sun',sub:'Middle East',art:'city',z:[['streets','Opening streets',120,470],['safe','Militia safehouse',300,300],['ruins','Urban ruins',470,500],['red','Red Zone battlefield',560,250],['palace','Advent Palace',770,150],['park','Last map',850,470]]},
+ {id:'a2',tab:'Act 2',name:'Solid Sun',sub:'South America',art:'jungle',z:[['start','Rebel outpost',110,470],['power','Power station',270,280],['forest','Forest path',420,110],['conf','Confinement facility',470,440],['mansion','Vista Mansion',660,250],['trail','Mountain trail',760,500],['city','Market street',900,110]]},
+ {id:'a3',tab:'Act 3',name:'Third Sun',sub:'Eastern Europe',art:'streets',z:[['midn','Midtown N',120,300],['park','Midtown park',300,140],['mids','Midtown S',380,470],['alley','Tailing route',580,290],['bike','Bike escape',760,480],['tower','Clock tower',880,180]]},
+ {id:'a4',tab:'Act 4',name:'Twin Suns',sub:'Shadow Moses',art:'snow',z:[['heli','Heliport',110,480],['hangar','Tank hangar',250,250],['canyon','Canyon snowfield',420,470],['store','Warhead storage',520,200],['wolf','Snowfield (Wolf)',690,470],['furn','Furnace & casting',780,240],['rex','Rex hangar',910,600]]},
+ {id:'a5',tab:'Act 5',name:'Old Sun',sub:'Outer Haven',art:'ship',z:[['deck','Landing deck',140,340],['arena','Mantis arena',330,200],['cat','Catwalks',500,450],['cmd','Command center',650,210],['micro','Microwave hall',780,430],['final','Final duel',900,220]]},
+ {id:'post',tab:'After credits',name:'Clean-up',sub:'From the main menu',art:'nomad',z:[['menu','Main menu',300,330],['runs','Later runs',700,330]]}
+];
+// [id, act, zone, cat, name, how, missable, ngplus]
+const I=[
+['ino','nomad','b1','ipod','Inori no Uta','Drive the Mk.II around the Nomad during Briefing 1 (play it from the main menu before Act 1).'],
+['cmp','nomad','b1','camo','Campbell face camo','Ram Campbell with the Mk.II. Needs face camo unlocked (after Laughing Octopus), so come back later.'],
+['cam','nomad','b2','gear','Digital Camera','Pick it up with the Mk.II in Briefing 2. If you miss it, it sits behind Sunny\'s computer in Briefing 4.'],
+['bok','nomad','b2','ipod','Boktai 2 Theme','On the Nomad during Briefing 2.'],
+['otc','nomad','b3','camo','Otacon face camo','Ram Otacon with the Mk.II in Briefing 3.'],
+['rda','nomad','b3','camo','Raiden face camo (A)','Ram Raiden with the Mk.II in Briefing 3.'],
+['rdb','nomad','b3','camo','Raiden face camo (B)','Second Raiden face in Briefing 3, same trick.'],
+['shb','nomad','b3','ipod','Shin Bokura no Taiyou Theme','On the Nomad during Briefing 3.'],
+['lun','nomad','b4','ipod','Lunar Knights Main Theme','On the Nomad during Briefing 4.'],
+['egg','nomad','b5','secret','Sunny\'s eggs','Watch Sunny\'s egg cracking improve each briefing; by the end she does it one-handed.'],
+['sta','a1','streets','secret','Statue piece','Climb the statue and keep pressing action until a piece breaks off (trophy).'],
+['koj','a1','streets','secret','Kojima cameo','Before the game starts, watch the fake TV broadcasts: he pops up on the right of the screen.'],
+['dis','a1','safe','gear','Middle Eastern disguise','Middle of three lockers in the room past the infirmary. Militia ignore you while you wear it.',1],
+['tar','a1','safe','ipod','Theme of Tara','Makeshift infirmary with the wounded militia.'],
+['reb','a1','safe','ipod','Show Time · Love Theme (Action) · MPO+ Theme · Destiny\'s Call','Give rations, Regain or noodles to friendly militia (or Act 2 rebels) until all four tracks come back to you.'],
+['mob','a1','safe','photo','iPod: Mobs Alive','Photograph the secret spot in the militia safehouse.',0,1],
+['zan','a1','ruins','ipod','Zanzibarland Breeze','End of the map after the safehouse: don\'t drop down, go left into the alcove.'],
+['sgs','a1','ruins','gear','Sleep gas satchels ×3','Shoot the barrel in the urban ruins; three satchels are inside.'],
+['mos','a1','red','photo','Mosin-Nagant','Photograph the secret spot in the Red Zone. Normally bought from Drebin, so think before taking it.',0,1],
+['far','a1','red','secret','Farming spot','Enemies keep spawning: headshots, kills, combat highs and dropped guns for emblems.'],
+['l3w','a1','palace','ipod','Level 3 Warning','Advent Palace, kitchen and dining area one floor down.'],
+['frg','a1','palace','doll','Frog Soldier doll','Beat every Frog non-lethally from the moment you meet Rat Patrol. The doll is by a tire in the parking garage after the cutscene.',1],
+['tss','a1','park','ipod','Theme of Solid Snake','Ruined building after the palace: behind two crates on the right.'],
+['ghm','a1','park','secret','Psycho Mantis ghost','End-of-act cutscene: press L1 for Snake\'s view and pan left.'],
+['twb','a2','start','gear','Twin Barrel + South American disguise','Help the rebels until one unlocks the shed to Snake\'s right.',1],
+['fur','a2','start','ipod','The Fury','Burnt-out building across from where the act starts.',1],
+['sat','a2','power','gear','Sleep gas satchels','Blow the transformer, rebels take the station, satchels are inside.'],
+['xm8','a2','forest','gear','XM8','Left forest path behind the power station, at a small shack. Drebin never sells it.',1],
+['rmb','a2','conf','ipod','Rock Me Baby','Wade out to the small island on the right side.'],
+['chf','a2','conf','gear','Chaff grenades','Crawl through the crack in the wall. Drebin never sells them; go two maps back to respawn more.',1],
+['m20','a2','conf','ipod','MG 20 Years History: Part 3','Room with the beds, top-left corner.'],
+['vss','a2','conf','gear','VSS','Main building down the road to the right of the facility. Drebin never sells it.',1],
+['870','a2','conf','gear','M870 Custom','Small room off the west side.'],
+['sai','a2','mansion','ipod','Sailor','Far north-east corner, squeeze in behind the cargo container.'],
+['p1','a2','mansion','poster','Model poster 1','Inside the mansion turn right and shoot the painting. Snake must say her name.'],
+['p2','a2','mansion','poster','Model poster 2','Upstairs bedroom: lie on the bed and look up.'],
+['oct','a2','mansion','doll','Laughing Octopus doll','Non-lethal both forms; between forms the doll is on the bed in the room to the right.',1],
+['dnc','a2','mansion','secret','Make her dance','Wait ~3 min in the Beauty phase for the white room, then play Oishii Tsuhan Seikatsu (trophy).'],
+['deg','a2','mansion','photo','Desert Eagle (long barrel)','Photograph the secret spot in the research lab.',0,1],
+['mag','a2','trail','secret','Emotion magazine trap','Buy an emotion magazine and catch a guard with it (trophy).'],
+['crc','a2','trail','secret','Crop circle','From the lone guard, follow the path left to the river and turn left (trophy + flashback).'],
+['t17','a2','trail','photo','Type 17 pistol','Photo reward, mountain trail.',0,1],
+['alt','a2','trail','photo','Altair costume','Photo reward, mountain trail.',0,1],
+['dch','a2','trail','photo','iPod: Desperate Chase','Photo reward, mountain trail.',0,1],
+['drb','a2','trail','photo','Drebin face camo','Photo reward, mountain trail.',0,1],
+['scp','a2','trail','photo','Scanning Plug','Photo reward, mountain trail.',0,1],
+['mid','a2','trail','photo','iPod: Midnight Shadow','Photo reward, mountain trail riverside.',0,1],
+['bon','a2','city','ipod','Bon Dance','Save, then let the Gekko smash the market stall in front of you. Only way to get it.',1],
+['ch2','a2','city','gear','Chaff grenades ×2','Gap in the kiosk by the barricades, left side.'],
+['dsr','a2','city','gear','DSR-1','Given free at the end of the act.'],
+['fct','a3','midn','secret','Face camo trick','Wear any face but Snake\'s and holster your gun: the PMC let you walk past.'],
+['tsd','a3','midn','ipod','Test Subject\'s Duality','Road down to the right, then first right: behind the barricades (Solid Eye helps).'],
+['nko','a3','park','ipod','One Night in Neo Kobe City','Hold up and frisk the PMC around the outside of the park until one drops it.'],
+['p3','a3','park','poster','Model poster 3','After the park, right side across from the resistance man.'],
+['p4','a3','mids','poster','Model poster 4','Map to the left: stairs up, across the bridge, look left (trophy).'],
+['sub','a3','mids','photo','iPod: Subsistence Action','Photo reward, Midtown S sector.',0,1],
+['ala','a3','alley','ipod','Alley track (On Alert / Bio Hazard)','When the PMC split up, follow the one who turns right into the alley after the truck.'],
+['bio','a3','alley','ipod','Resistance man\'s track','Hold up and frisk the resistance man halfway up the sidewalk; keep frisking until it drops.'],
+['sav','a3','bike','secret','Save every phase','Hardest stretch of a Big Boss run: save at the start of each bike phase, hug Eva to duck.'],
+['rav','a3','tower','doll','Raging Raven doll','Non-lethal both forms; climb to the top, doll on the right as you step outside.',1],
+['vin','a3','tower','ipod','The Essence of Vince','Top of the tower, just right of the doll.'],
+['gl','a3','tower','gear','Grenade launcher','Reward for beating Raging Raven. Load stun rounds for Crying Wolf.'],
+['m23','a4','heli','gear','Mk.23 SOCOM','Crawl under the truck in front of the heliport. Drebin never sells it.',1],
+['ch4','a4','heli','gear','Chaff grenades ×2','Heliport. Respawn by going two maps ahead and back.'],
+['csn','a4','heli','secret','Camera at Snake','Point the camera down at Snake on the heliport (trophy).'],
+['g1','a4','heli','poster','Ghost photo 1','Above the H on the heliport.'],
+['g3','a4','heli','poster','Ghost photo 3','Barbed wire above the fence at the cargo elevator.'],
+['g4','a4','heli','poster','Ghost photo 4','Next to the stairs by the broken camera.'],
+['thr','a4','heli','photo','Thor .45-70','Photo reward, heliport.',0,1],
+['191','a4','heli','photo','M1911 Custom','Photo reward, heliport.',0,1],
+['g2','a4','hangar','poster','Ghost photo 2','Inside the hangar facing the heliport.'],
+['g5','a4','hangar','poster','Ghost photo 5','Tank hangar, left of the tank.'],
+['whs','a4','hangar','ipod','Warhead Storage','Stairs, then crawl the vent into the tank hangar; the track is at the end.'],
+['btb','a4','hangar','ipod','Beyond the Bounds','After Otacon opens the door, go back: tank hangar door "4" is now open.'],
+['fld','a4','canyon','ipod','Flowing Destiny','Side cave in the canyon snowfield (where MGS1 hid chaff).'],
+['m22','a4','store','ipod','MG 20 Years History: Part 2','Offices next to Otacon\'s old lab, by the desk you crawl under.'],
+['ola','a4','store','ipod','Old L.A. 2040','Enter 78925 on Otacon\'s keypad. One code per playthrough.'],
+['pol','a4','store','ipod','Policenauts End Title','Enter 13462 on the keypad on another playthrough.'],
+['dp','a4','store','secret','100,000 Drebin Points','Enter 14893 on the keypad (on a third run).'],
+['mk3','a4','store','secret','Mk.III floor trap','Use the Mk.III to electrify the floor under the Gekko blocking the B2 hallway.'],
+['m23p','a4','store','photo','Mk.23 SOCOM (photo)','Photo reward, warhead storage B2.',0,1],
+['pat','a4','store','photo','Patriot','Photo reward, warhead storage B2.',0,1],
+['wol','a4','wolf','doll','Crying Wolf doll','Non-lethal both forms; between forms turn around, doll is near the exit door.',1],
+['rg','a4','wolf','gear','Railgun','Reward for beating Crying Wolf.'],
+['byt','a4','furn','ipod','The Best Is Yet to Come','Just before the way down to the furnace.'],
+['ydc','a4','furn','ipod','Yell "Dead Cell"','Casting facility north: climb the conveyor at the far end, past the barrels on the right.'],
+['vmp','a4','rex','secret','Vamp in one move','Solar Gun as he lands, or sneak behind him and use the syringe.'],
+['lqd','a4','rex','secret','"LIQUID!"','Hold action at the very start of Rex vs Ray while Rex roars (trophy).'],
+['hfb','a4','rex','secret','Hidden flashbacks','Mash the flashback button through Liquid\'s taunt after Ray: Raiden\'s have no icon.',1],
+['doc','a5','deck','ipod','MGS Main Theme (Document Remix)','Right side of the deck: trapdoor, crawl past the RPG with night vision.',1],
+['afk','a5','deck','secret','Last idle spot','Before the watertight door: last safe place to leave the game running for playtime emblems.'],
+['dls','a5','arena','gear','Psycho Mantis + Sorrow dolls','Shoot both dolls off Screaming Mantis (about 5 hits each). Needed for all weapons.',1],
+['man','a5','arena','doll','Screaming Mantis doll','Between forms, bottom-floor hallway by the door, between the two staircases.',1],
+['kjf','a5','arena','secret','Hidden Kojima flashback','Mash the flashback button after the fight; press L1 and look up for the Sorrow.'],
+['cnt','a5','arena','secret','Continue farm','In the Frog fight before Mantis, shoot Meryl to force a Continue.'],
+['gek','a5','cmd','photo','iPod: Gekko','Photo reward, command center.',0,1],
+['mwv','a5','micro','secret','Last save','Save at the prompt after the microwave hall. It\'s the final save.'],
+['kis','a5','final','secret','Liquid\'s kiss','Phase three: let Liquid grab you; sometimes he kisses Snake (trophy).'],
+['tnt','a5','final','secret','Taunt back','When Liquid taunts, press action: both of you regain health.'],
+['scr','post','menu','secret','Screenplay Book','Read the MGS4 screenplay book to the end in the extras (trophy).'],
+['brf','post','menu','ipod','Missed briefing tracks','Replay briefings and drive the Mk.II to Sunny\'s kitchen for any tracks you skipped.'],
+['bbs','post','runs','ipod','Big Boss','Earn the Big Boss emblem.'],
+['snk','post','runs','ipod','Snake Eater','Earn all 40 emblems.'],
+['tng','post','runs','secret','Divine Wind','Fire the Tanegashima in Act 1 downtown after Johnny\'s drum-can scene (trophy).'],
+['cps','post','runs','secret','Play dead','Corpse camo on, cause an alert, lie down and press action (trophy).']
+].map(a=>({id:a[0],act:a[1],zone:a[2],cat:a[3],name:a[4],how:a[5],miss:!!a[6],ng:!!a[7]}));
+
+const KEY='mgs4map-v1';
+let got={};try{got=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){got={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}};
+let st={act:'a1',zone:null,cat:'all',show:'all',q:''};
+try{const s=JSON.parse(localStorage.getItem(KEY+'-ui')||'null');if(s&&ACTS.some(a=>a.id===s.act))st.act=s.act}catch(e){}
+const hashAct=location.hash.slice(1);if(ACTS.some(a=>a.id===hashAct))st.act=hashAct;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const ART={
+ city:()=>{let s='';const b=[[60,90,120,80],[220,70,90,140],[360,110,140,70],[420,300,90,110],[650,330,140,90],[150,560,170,60],[600,560,200,60],[860,90,100,120],[40,250,90,130],[700,60,110,70]];b.forEach(r=>s+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="#161512" stroke="#2c2718" stroke-width="2"/><rect x="${r[0]+8}" y="${r[1]+8}" width="${r[2]*.4}" height="${r[3]*.3}" fill="#1d1b15"/>`);return s+'<path d="M0 400 C200 380 350 420 520 380 S820 330 1000 360" stroke="#211e14" stroke-width="34" fill="none"/>'},
+ jungle:()=>{let s='<path d="M0 560 C150 520 260 600 380 540 S600 380 720 420 S880 560 1000 520" stroke="#12201f" stroke-width="40" fill="none"/>';const t=[[80,140],[160,90],[560,90],[620,140],[300,600],[860,600],[960,120],[200,380],[560,620],[820,120]];t.forEach(([x,y],i)=>{s+=`<circle cx="${x}" cy="${y}" r="${48+i%3*14}" fill="#111a12"/><circle cx="${x+22}" cy="${y-14}" r="${30+i%2*10}" fill="#14201a"/>`});return s},
+ streets:()=>{let s='';for(let x=60;x<1000;x+=170)s+=`<rect x="${x}" y="0" width="36" height="660" fill="#141416"/>`;for(let y=60;y<660;y+=150)s+=`<rect x="0" y="${y}" width="1000" height="30" fill="#141416"/>`;return s+'<circle cx="300" cy="150" r="80" fill="#121a12" stroke="#1e2a1c" stroke-width="2"/>'},
+ snow:()=>{let s='';[[0,260,180],[160,300,140],[380,230,170],[620,270,160],[820,240,180]].forEach(([x,h,w])=>s+=`<path d="M${x} 360 L${x+w/2} ${360-h/2} L${x+w} 360Z" fill="#17181c"/><path d="M${x+w/2} ${360-h/2} L${x+w/2-22} ${360-h/2+34} L${x+w/2+22} ${360-h/2+34}Z" fill="#2a2a30"/>`);for(let i=0;i<70;i++)s+=`<circle cx="${(i*137)%1000}" cy="${380+(i*71)%270}" r="2" fill="#2a2a30"/>`;return s},
+ ship:()=>'<path d="M60 330 L180 150 L860 150 L960 330 L860 520 L180 520Z" fill="#141416" stroke="#2c2718" stroke-width="3"/><path d="M220 210 H820 M220 450 H820" stroke="#1f1d16" stroke-width="10"/><rect x="420" y="250" width="160" height="150" fill="#18171a" stroke="#2c2718"/>',
+ nomad:()=>'<path d="M80 330 C80 220 200 160 500 160 C800 160 920 220 920 330 C920 440 800 500 500 500 C200 500 80 440 80 330Z" fill="#141416" stroke="#2c2718" stroke-width="3"/><path d="M180 330 H820" stroke="#1f1d16" stroke-width="8"/>'
+};
+const hex=r=>{let p=[];for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6;p.push((r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1))}return p.join(' ')};
+
+function actItems(id){return I.filter(i=>i.act===id)}
+function renderStats(){
+  const by=c=>{const a=I.filter(i=>i.cat===c);return [a.filter(i=>got[i.id]).length,a.length]};
+  const all=[I.filter(i=>got[i.id]).length,I.length];
+  const cells=[['Overall',all],['Dolls',by('doll')],['iPod',by('ipod')],['Weapons',by('gear')]];
+  $('#stats').innerHTML=cells.map(([n,[a,b]])=>`<div class="stat"><b>${a}/${b}</b><span>${n}</span></div>`).join('');
+}
+function renderTabs(){
+  $('#tabs').innerHTML=ACTS.map(a=>{const it=actItems(a.id);const left=it.filter(i=>!got[i.id]).length;return `<button role="tab" aria-selected="${a.id===st.act}" data-a="${a.id}">${a.tab}<i>${left?left+' left':'✓'}</i></button>`}).join('');
+}
+function renderMap(){
+  const A=ACTS.find(a=>a.id===st.act);
+  $('#mt').innerHTML=`<span>${A.tab==='Nomad'||A.id==='post'?'':esc(A.tab)+' · '}${esc(A.sub)}</span>${esc(A.name)}`;
+  let s=`<rect width="1000" height="660" fill="#0e0e10"/>`+ART[A.art]();
+  s+='<g stroke="#2a2410" fill="none" stroke-width="1.5">';for(let r=110;r<620;r+=110)s+=`<circle cx="500" cy="330" r="${r}"/>`;s+='<path d="M500 0V660M0 330H1000"/></g>';
+  s+='<path class="sweep" d="M500 330 L500 -260 A590 590 0 0 1 920 -80Z" fill="url(#sw)" opacity=".5"/>';
+  s+='<defs><linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#d4af37" stop-opacity="0"/><stop offset="1" stop-color="#d4af37" stop-opacity=".18"/></linearGradient></defs>';
+  s+=`<polyline points="${A.z.map(z=>z[2]+','+z[3]).join(' ')}" fill="none" stroke="#8c7424" stroke-width="3" stroke-dasharray="10 10"/>`;
+  A.z.forEach(([id,label,x,y])=>{
+    const it=I.filter(i=>i.act===A.id&&i.zone===id);const left=it.filter(i=>!got[i.id]);const miss=left.some(i=>i.miss);
+    const sm=innerWidth<600,R=sm?50:36,ly=y>560?y-(sm?72:58):y+(sm?86:64);
+    const anc=x>850?'end':x<150?'start':'middle',lx=x>850?x+R:x<150?x-R:x;
+    s+=`<g class="node${st.zone===id?' sel':''}${left.length?'':' done'}" data-z="${id}" tabindex="0" role="button" aria-label="${esc(label)}: ${left.length} left">
+      <polygon class="hex" points="${hex(R)}" transform="translate(${x} ${y})"/>
+      <text class="num" x="${x}" y="${y+1}">${left.length||'✓'}</text>
+      ${miss?`<circle class="miss" cx="${x+R*.85}" cy="${y-R*.8}" r="${sm?13:9}"/>`:''}
+      <text class="lbl" x="${lx}" y="${ly}" text-anchor="${anc}">${esc(label)}</text></g>`;
+  });
+  $('#map').innerHTML=s;
+}
+function renderFilters(){
+  $('#cats').innerHTML=[['all','All']].concat(Object.entries(CATS).map(([k,v])=>[k,v[0]])).map(([k,n])=>`<button data-c="${k}" aria-pressed="${st.cat===k}">${esc(n)}</button>`).join('');
+  $('#shows').innerHTML=[['all','Everything'],['left','Still to find'],['got','Found'],['miss','Missable only'],['first','Hide NG+ photo rewards']].map(([k,n])=>`<button data-s="${k}" aria-pressed="${st.show===k}">${n}</button>`).join('');
+}
+function filtered(){
+  const q=st.q.trim().toLowerCase();
+  return I.filter(i=>{
+    if(q){if(!(i.name+' '+i.how+' '+CATS[i.cat][0]).toLowerCase().includes(q))return false}
+    else{if(i.act!==st.act)return false;if(st.zone&&i.zone!==st.zone)return false}
+    if(st.cat!=='all'&&i.cat!==st.cat)return false;
+    if(st.show==='left'&&got[i.id])return false;if(st.show==='got'&&!got[i.id])return false;
+    if(st.show==='miss'&&!i.miss)return false;if(st.show==='first'&&i.ng)return false;return true});
+}
+function renderList(){
+  const A=ACTS.find(a=>a.id===st.act);const zl=st.zone?A.z.find(z=>z[0]===st.zone)[1]:null;const L=filtered();
+  $('#scope').innerHTML=st.q.trim()?`<span>Searching <b>every act</b> · ${L.length} result${L.length===1?'':'s'}</span>`:`<span>Showing <b>${esc(zl||'all of '+A.name)}</b> · ${L.filter(i=>!got[i.id]).length} left of ${L.length}</span>`;
+  const zname=i=>{const a=ACTS.find(x=>x.id===i.act);return a.tab+' · '+a.z.find(z=>z[0]===i.zone)[1]};
+  $('#list').innerHTML=L.length?L.map(i=>`<li class="item${got[i.id]?' got':''}" style="--c:${CATS[i.cat][1]}">
+    <button class="box" data-i="${i.id}" aria-pressed="${!!got[i.id]}" aria-label="Mark ${esc(i.name)} found"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke="#0b0b0c" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg></button>
+    <div><div class="nm">${esc(i.name)}</div><div class="how">${esc(i.how)}</div>
+    <div class="tags"><span class="tag" style="color:${CATS[i.cat][1]}">${esc(CATS[i.cat][0])}</span><span class="tag">${esc(zname(i))}</span>${i.miss?'<span class="tag m">Can be missed</span>':''}${i.ng?'<span class="tag n">2nd playthrough+</span>':''}</div></div></li>`).join(''):`<li class="empty">Nothing here with these filters. ${st.show==='left'?'Area cleared.':''}</li>`;
+}
+function all(){renderStats();renderTabs();renderMap();renderFilters();renderList()}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;st.act=b.dataset.a;st.zone=null;st.q='';$('#q').value='';try{localStorage.setItem(KEY+'-ui',JSON.stringify({act:st.act}))}catch(e){}history.replaceState(null,'','#'+st.act);all()});
+const pick=g=>{const z=g.dataset.z;st.zone=st.zone===z?null:z;st.q='';$('#q').value='';renderMap();renderList();if(innerWidth<980)$('#list').scrollIntoView({behavior:'smooth',block:'start'})};
+$('#map').addEventListener('click',e=>{const g=e.target.closest('.node');if(g)pick(g)});
+$('#map').addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g)}});
+$('#allz').addEventListener('click',()=>{st.zone=null;renderMap();renderList()});
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){st.cat=b.dataset.c;renderFilters();renderList()}});
+$('#shows').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){st.show=st.show===b.dataset.s?'all':b.dataset.s;renderFilters();renderList()}});
+$('#q').addEventListener('input',e=>{st.q=e.target.value;renderList()});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const id=b.dataset.i;if(got[id])delete got[id];else got[id]=1;save();renderStats();renderTabs();renderMap();renderList()});
+$('#reset').addEventListener('click',()=>$('#confirm').classList.add('on'));
+$('#no').addEventListener('click',()=>$('#confirm').classList.remove('on'));
+$('#yes').addEventListener('click',()=>{got={};save();$('#confirm').classList.remove('on');all()});
+let rw=innerWidth<600;addEventListener('resize',()=>{const n=innerWidth<600;if(n!==rw){rw=n;renderMap()}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(ACTS.some(a=>a.id===h)&&h!==st.act){st.act=h;st.zone=null;all()}});
+all();
+}
+</script>
+</body>
+</html>

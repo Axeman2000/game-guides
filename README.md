@@ -1,0 +1,23 @@
+# Game Guides
+
+Checklist walkthroughs (PDF) and interactive collectible maps, one folder per game.
+
+| Game | Map | Walkthrough |
+|---|---|---|
+| Metal Gear Solid 4 (Master Collection Vol. 2) | [`mgs4/`](mgs4/) | [`mgs4/MGS4_Walkthrough.pdf`](mgs4/MGS4_Walkthrough.pdf) |
+| Zelda: Ocarina of Time (Switch 2) | [`oot/`](oot/) | coming soon |
+| Cyberpunk 2077 + Phantom Liberty | coming soon | coming soon |
+
+## Adding a new game
+
+1. Make a folder named after the game (short, lowercase, e.g. `eldenring/`).
+2. Put the map in it as `index.html` and the walkthrough PDF beside it.
+3. Give the map its own save key in `localStorage` (e.g. `eldenring-map-v1`). Every map on this site shares one browser storage, so two maps with the same key would overwrite each other's progress.
+4. Add a card to the root `index.html` and a row to this table.
+
+## Viewing
+
+With GitHub Pages turned on (Settings → Pages → Deploy from branch → `main` / root), the site is at
+`https://axeman2000.github.io/game-guides/`.
+
+Unofficial fan guides. Each guide credits the YouTube creators its information came from. No game art, logos or screenshots are included.

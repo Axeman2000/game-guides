@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyrule Collectibles Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&amp;family=Nunito+Sans:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly adventurer's field map — playful but tidy, a tool you use mid-game.
+   IDEA: an explorer's folding map of Hyrule with region medallions you tap open.
+   PICTURE: an original schematic landscape (field, forest, mountain, lake, desert) with clickable region medallions and live "left to find" badges.
+   COLOUR and TYPE: field green dominant, deep forest support, gold accent; Philosopher titles, Nunito Sans body.
+   LAYOUT: title + progress, then map (left) and region checklist (right); stacks to map, filters, list on phones. */
+:root{color-scheme:light dark;--bg:#eaf0dc;--card:#fbfcf6;--ink:#1d2a1f;--mute:#566457;--line:#cdd8bd;--gold:#b07c10;--forest:#24502e;--hp:#c42d4f;--up:#22743f;--bm:#2f63ad;--ss:#a8740c;--field:#a7cc72;--field2:#93bd5f;--wood:#2f6b3a;--water:#5aaee0;--sand:#e8c985;--rock:#8d6f58;--rock2:#a88a70;--road:#e9dcb4;--lava:#e2622a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121a14;--card:#1b261d;--ink:#e7eee0;--mute:#a5b3a2;--line:#2e3d30;--gold:#e7b43b;--forest:#7cc08a;--hp:#ff7d97;--up:#6fd18f;--bm:#86b2ff;--ss:#f0bf4c;--field:#3f5a2c;--field2:#344c25;--wood:#1f4426;--water:#24577a;--sand:#6e5a2e;--rock:#4d3b2f;--rock2:#634c3c;--road:#5c5640}}
+:root[data-theme=dark]{--bg:#121a14;--card:#1b261d;--ink:#e7eee0;--mute:#a5b3a2;--line:#2e3d30;--gold:#e7b43b;--forest:#7cc08a;--hp:#ff7d97;--up:#6fd18f;--bm:#86b2ff;--ss:#f0bf4c;--field:#3f5a2c;--field2:#344c25;--wood:#1f4426;--water:#24577a;--sand:#6e5a2e;--rock:#4d3b2f;--rock2:#634c3c;--road:#5c5640}
+@supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#eaf0dc,#121a14);--card:light-dark(#fbfcf6,#1b261d);--ink:light-dark(#1d2a1f,#e7eee0);--mute:light-dark(#566457,#a5b3a2);
+ --line:light-dark(#cdd8bd,#2e3d30);--gold:light-dark(#b07c10,#e7b43b);--forest:light-dark(#24502e,#7cc08a);
+ --hp:light-dark(#c42d4f,#ff7d97);--up:light-dark(#22743f,#6fd18f);--bm:light-dark(#2f63ad,#86b2ff);--ss:light-dark(#a8740c,#f0bf4c);
+ --field:light-dark(#a7cc72,#3f5a2c);--field2:light-dark(#93bd5f,#344c25);--wood:light-dark(#2f6b3a,#1f4426);--water:light-dark(#5aaee0,#24577a);
+ --sand:light-dark(#e8c985,#6e5a2e);--rock:light-dark(#8d6f58,#4d3b2f);--rock2:light-dark(#a88a70,#634c3c);--lava:#e2622a;--road:light-dark(#e9dcb4,#5c5640)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Philosopher,"Nunito Sans",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1280px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;padding-bottom:10px}
+.sub{color:var(--mute);margin:6px 0 0;max-width:60ch}
+.stats{display:flex;gap:10px}@media(max-width:600px){.stats{width:100%}.stat{flex:1;min-width:0;padding:8px 10px}.stat b{font-size:22px}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;min-width:110px}
+.stat b{display:block;font-size:26px;font-family:Philosopher,sans-serif;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.meter{height:6px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--hp);transition:width .4s}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.mapbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px;position:sticky;top:12px}
+@media(max-width:860px){.mapbox{position:static}}
+#map{width:100%;height:auto;display:block;border-radius:14px}
+.node{cursor:pointer}.node:focus{outline:none}
+.node .ring{fill:var(--card);stroke:var(--ink);stroke-width:2.5;transition:transform .2s}
+.node:hover .ring,.node:focus-visible .ring{stroke:var(--gold);stroke-width:5}
+.node.on .ring{stroke:var(--gold);stroke-width:6}
+.node .lbl{font:800 21px "Nunito Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:7px;stroke-linejoin:round}
+.node .bdg{fill:var(--hp)}.node .bdg.done{fill:var(--up)}
+.node .bt{font:800 16px "Nunito Sans",sans-serif;fill:#fff}
+.lm text{font:italic 700 15px "Nunito Sans",sans-serif;fill:var(--ink);opacity:.8;paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round;pointer-events:none}.lm{pointer-events:none}
+.maphint{font-size:13px;color:var(--mute);margin:8px 6px 2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.filters{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 14px "Nunito Sans",sans-serif;min-height:40px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.chip:focus-visible,.item input:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.search{width:100%;font:16px "Nunito Sans",sans-serif;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+select.search{cursor:pointer}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:6px 0 4px}
+.rhead h2{font-size:28px}.rhead small{color:var(--mute);white-space:nowrap}
+.blurb{color:var(--mute);margin:0 0 10px;font-size:15px}
+.cat{font:800 13px "Nunito Sans",sans-serif;margin:14px 0 4px;color:var(--mute)}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:10px 4px;border-top:1px solid var(--line)}
+.item input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--up);cursor:pointer}
+.item label{cursor:pointer}
+.item .t{font-weight:800}.item .d{font-size:15px;color:var(--mute);margin-top:2px}
+.item.done .t{text-decoration:line-through;opacity:.6}.item.done .d{opacity:.6}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.tag{font-size:13px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.tag.hp{color:var(--hp);border-color:currentColor}.tag.up{color:var(--up);border-color:currentColor}.tag.bm{color:var(--bm);border-color:currentColor}.tag.ss{color:var(--ss);border-color:currentColor}
+.tag.warn{color:var(--mute);font-style:italic}
+.empty{color:var(--mute);padding:18px 4px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;font-size:13px;color:var(--mute)}
+.btn{font:600 14px "Nunito Sans",sans-serif;min-height:40px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.btn.danger{border-color:var(--hp);color:var(--hp)}
+.confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap}.confirm.show{display:flex}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="band">
+ <div class="top">
+  <div>
+   <h1>Hyrule Collectibles Map</h1>
+   <p class="sub">Ocarina of Time (Switch 2). Tap a region to see what's there, and tick things off as you find them. Your progress is saved in this browser.</p>
+  </div>
+  <div class="stats">
+   <div class="stat"><b id="sHp">0/36</b><span>Heart Pieces</span><div class="meter"><i id="mHp" style="width: 0%;"></i></div></div>
+   <div class="stat"><b id="sHc">+0</b><span>Heart Containers</span></div>
+   <div class="stat"><b id="sAll">0/89</b><span>Everything</span></div>
+  </div>
+ </div>
+
+ <div class="grid">
+  <div class="mapbox">
+   <svg id="map" viewBox="0 0 1000 720" role="group" aria-label="Map of Hyrule regions"><rect width="1000" height="720" fill="var(--field2)"></rect>
+ <!-- desert & wasteland -->
+ <path d="M0 330 Q90 360 150 420 Q190 470 175 560 Q160 650 200 720 H0Z" fill="var(--sand)"></path>
+ <path d="M0 330 Q90 360 150 420 Q190 470 175 560 Q160 650 200 720" fill="none" stroke="var(--rock2)" stroke-width="6" opacity=".5"></path>
+ <g fill="var(--rock2)" opacity=".35"><ellipse cx="40" cy="400" rx="14" ry="4"></ellipse><ellipse cx="120" cy="520" rx="14" ry="4"></ellipse><ellipse cx="60" cy="500" rx="14" ry="4"></ellipse><ellipse cx="140" cy="640" rx="14" ry="4"></ellipse><ellipse cx="30" cy="680" rx="14" ry="4"></ellipse><ellipse cx="110" cy="470" rx="14" ry="4"></ellipse></g>
+ <path d="M100 448 Q60 500 95 540 Q120 570 78 595" fill="none" stroke="var(--rock)" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"></path>
+ <g transform="translate(55,640)"><rect x="-22" y="-26" width="44" height="40" rx="4" fill="var(--rock2)"></rect><rect x="-10" y="-44" width="20" height="22" fill="var(--rock)"></rect><rect x="-6" y="-2" width="12" height="16" fill="#000" opacity=".25"></rect></g>
+ <!-- Gerudo canyon -->
+ <path d="M0 240 Q120 230 205 300 Q240 330 330 420" fill="none" stroke="var(--rock2)" stroke-width="70" stroke-linecap="round" opacity=".75"></path>
+ <path d="M0 240 Q120 230 205 300 Q240 330 330 420" fill="none" stroke="var(--rock)" stroke-width="22" stroke-linecap="round" opacity=".45"></path>
+ <path d="M150 260 Q215 330 230 430 Q245 520 260 580" fill="none" stroke="var(--water)" stroke-width="9" stroke-linecap="round"></path>
+ <g transform="translate(118,452)"><rect x="-26" y="-14" width="52" height="24" rx="3" fill="#c98f52"></rect><rect x="-10" y="-28" width="20" height="16" fill="#c98f52"></rect></g>
+ <!-- Hyrule Field -->
+ <path d="M330 330 Q430 300 560 315 Q660 340 660 450 Q650 570 520 610 Q400 630 350 560 Q300 470 330 330Z" fill="var(--field)"></path>
+ <path d="M345 345 Q430 320 545 332" fill="none" stroke="#fff" stroke-width="3" opacity=".25"></path>
+ <g transform="translate(420,420)"><circle r="44" fill="var(--field2)"></circle><circle r="44" fill="none" stroke="#8a5a32" stroke-width="5" stroke-dasharray="4 5"></circle><rect x="-14" y="-12" width="28" height="18" fill="var(--road)"></rect><path d="M-17 -10 L0 -22 L17 -10Z" fill="#b5523b"></path></g>
+ <!-- Lake Hylia -->
+ <path d="M240 560 Q300 545 360 575 Q395 620 365 670 Q320 705 260 690 Q215 670 220 615 Q222 575 240 560Z" fill="var(--water)"></path>
+ <ellipse cx="300" cy="640" rx="38" ry="18" fill="#fff" opacity=".13"></ellipse><circle cx="318" cy="660" r="9" fill="var(--field)"></circle><path d="M318 651 V640" stroke="var(--wood)" stroke-width="3"></path>
+ <!-- castle & market -->
+ <path d="M420 175 H540 V275 H420Z" fill="var(--rock2)" opacity=".45"></path>
+ <path d="M410 165 H550 V285 H410Z" fill="none" stroke="var(--rock2)" stroke-width="6"></path>
+ <g transform="translate(480,170)"><rect x="-34" y="-26" width="68" height="34" fill="#d8d2c4"></rect><rect x="-46" y="-42" width="16" height="50" fill="#cfc8b8"></rect><rect x="30" y="-42" width="16" height="50" fill="#cfc8b8"></rect><rect x="-10" y="-56" width="20" height="64" fill="#e6e0d2"></rect><path d="M-12 -56 L0 -70 L12 -56Z" fill="#5b7fb8"></path><path d="M-48 -42 L-38 -54 L-28 -42Z" fill="#5b7fb8"></path><path d="M28 -42 L38 -54 L48 -42Z" fill="#5b7fb8"></path></g>
+ <g transform="translate(590,180)"><rect x="-16" y="-14" width="32" height="22" fill="#e6e0d2"></rect><path d="M-19 -13 L0 -30 L19 -13Z" fill="#8c8c8c"></path><rect x="-4" y="-2" width="8" height="10" fill="#000" opacity=".3"></rect></g>
+ <!-- Death Mountain -->
+ <path d="M440 0 H860 Q830 110 770 160 Q700 200 610 175 Q520 160 470 110Z" fill="var(--rock2)" opacity=".6"></path>
+ <path d="M470 139 L540 48 L610 139Z" fill="var(--rock)"></path><path d="M540 48 L610 139 L554 139Z" fill="#000" opacity=".16"></path><path d="M523.2 70.4 L540 48 L556.8 70.4 L545.6 76 L535.8 72.5Z" fill="#fff" opacity=".6"></path><path d="M725 132.5 L800 35 L875 132.5Z" fill="var(--rock)"></path><path d="M800 35 L875 132.5 L815 132.5Z" fill="#000" opacity=".16"></path><path d="M782 59 L800 35 L818 59 L806 65 L795.5 61.25Z" fill="#fff" opacity=".6"></path><path d="M542 179 L662 23 L782 179Z" fill="var(--rock)"></path><path d="M662 23 L782 179 L686 179Z" fill="#000" opacity=".16"></path>
+ <ellipse cx="662" cy="34" rx="30" ry="12" fill="var(--lava)"></ellipse><ellipse cx="662" cy="32" rx="15" ry="5" fill="#ffd36b"></ellipse>
+ <path d="M650 12 q-8 -10 2 -16" stroke="#9aa0a6" stroke-width="5" fill="none" opacity=".6"></path>
+ <path d="M670 230 Q610 180 560 128" fill="none" stroke="var(--road)" stroke-width="6" stroke-dasharray="1 10" stroke-linecap="round"></path>
+ <!-- Kakariko & graveyard -->
+ <ellipse cx="680" cy="250" rx="72" ry="42" fill="var(--field)"></ellipse>
+ <g transform="translate(640,232)"><rect x="-8" y="-6" width="16" height="12" fill="var(--road)"></rect><path d="M-11 -5 L0 -15 L11 -5Z" fill="#b5523b"></path></g><g transform="translate(700,226)"><rect x="-8" y="-6" width="16" height="12" fill="var(--road)"></rect><path d="M-11 -5 L0 -15 L11 -5Z" fill="#3e6db0"></path></g><g transform="translate(648,270)"><rect x="-8" y="-6" width="16" height="12" fill="var(--road)"></rect><path d="M-11 -5 L0 -15 L11 -5Z" fill="#b5523b"></path></g><g transform="translate(712,272)"><rect x="-8" y="-6" width="16" height="12" fill="var(--road)"></rect><path d="M-11 -5 L0 -15 L11 -5Z" fill="#b5523b"></path></g>
+ <g transform="translate(728,238)"><rect x="-5" y="-26" width="10" height="30" fill="#8a5a32"></rect><path d="M0 -26 l-14 -10 M0 -26 l14 -10 M0 -26 l-10 12 M0 -26 l10 12" stroke="#8a5a32" stroke-width="3"></path></g>
+ <ellipse cx="790" cy="205" rx="50" ry="30" fill="var(--field2)"></ellipse>
+ <path d="M766 202 V194 Q770 188 774 194 V202Z" fill="var(--rock2)"></path><path d="M782 196 V188 Q786 182 790 188 V196Z" fill="var(--rock2)"></path><path d="M798 202 V194 Q802 188 806 194 V202Z" fill="var(--rock2)"></path><path d="M814 212 V204 Q818 198 822 204 V212Z" fill="var(--rock2)"></path><path d="M772 220 V212 Q776 206 780 212 V220Z" fill="var(--rock2)"></path>
+ <!-- Zora's River, Domain, Fountain -->
+ <path d="M640 430 Q700 380 735 345 Q790 300 840 280 Q875 265 895 248" fill="none" stroke="var(--water)" stroke-width="16" stroke-linecap="round"></path>
+ <path d="M640 430 Q560 520 470 580 Q420 600 365 610" fill="none" stroke="var(--water)" stroke-width="10" stroke-linecap="round" opacity=".9"></path>
+ <ellipse cx="895" cy="250" rx="58" ry="40" fill="var(--water)"></ellipse><path d="M895 210 V170" stroke="var(--water)" stroke-width="12"></path>
+ <ellipse cx="905" cy="120" rx="70" ry="48" fill="var(--water)"></ellipse>
+ <path d="M930 104 q22 -22 44 0 q-22 16 -44 0Z" fill="#cfd8de" opacity=".8"></path>
+ <g transform="translate(965,52)"><path d="M-22 14 L-8 -16 L6 6 L16 -10 L28 14Z" fill="#cde6f5"></path><path d="M-8 -16 L6 6 L-2 14Z" fill="#fff" opacity=".5"></path></g>
+ <!-- Forest: Lost Woods, Kokiri, Meadow -->
+ <path d="M670 470 Q760 380 900 330 Q1000 300 1000 300 V720 H640 Q600 600 670 470Z" fill="var(--wood)" opacity=".35"></path>
+ <g transform="translate(680,500)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(700,470)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(750,430)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(790,410)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(840,400)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(870,430)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(880,480)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(850,520)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(780,520)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(740,540)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(650,620)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(670,660)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(760,650)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(800,620)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(860,560)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(900,600)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(930,520)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(960,470)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(950,640)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(880,680)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(700,690)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(960,400)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(920,380)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g><g transform="translate(990,560)"><ellipse cy="12.75" rx="10.5" ry="3" fill="#000" opacity=".16"></ellipse><path d="M0 -15 L10.799999999999999 9.3 L-10.799999999999999 9.3Z" fill="var(--wood)"></path><path d="M0 -15 L10.799999999999999 9.3 L0 9.3Z" fill="#000" opacity=".14"></path></g>
+ <circle cx="720" cy="575" r="40" fill="var(--field)" opacity=".9"></circle><g transform="translate(705,565)"><rect x="-8" y="-6" width="16" height="12" fill="var(--road)"></rect><path d="M-11 -5 L0 -15 L11 -5Z" fill="#6a8f3a"></path></g><g transform="translate(738,588)"><rect x="-8" y="-6" width="16" height="12" fill="var(--road)"></rect><path d="M-11 -5 L0 -15 L11 -5Z" fill="#6a8f3a"></path></g>
+ <g transform="translate(838,598)"><ellipse cy="22" rx="34" ry="8" fill="#000" opacity=".18"></ellipse><rect x="-9" y="-6" width="18" height="28" fill="#7a5233"></rect><circle cy="-22" r="30" fill="#3f7d3a"></circle><circle cx="-14" cy="-28" r="16" fill="#4f9446"></circle></g>
+ <ellipse cx="880" cy="365" rx="34" ry="20" fill="var(--field)"></ellipse>
+ <g transform="translate(955,330)"><rect x="-18" y="-12" width="36" height="22" fill="#7d8f6a"></rect><path d="M-22 -11 L0 -26 L22 -11Z" fill="#5f7552"></path></g><path d="M500 505 Q504 360.5 480 240" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><path d="M500 505 Q609 371.5 690 262" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><path d="M690 262 Q754 221.5 790 205" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><path d="M690 262 Q639 183 560 128" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><path d="M560 128 Q654 107 720 110" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><path d="M720 110 Q694 62 640 38" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><path d="M500 505 Q644 428 760 375" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><path d="M760 375 Q846.5 313 905 275" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><path d="M905 275 Q931.5 195.5 930 140" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><path d="M500 505 Q669 473 810 465" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><path d="M810 465 Q779 508 720 575" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><path d="M500 505 Q414 546.5 300 612" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><path d="M500 505 Q366.5 424.5 205 368" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><path d="M205 368 Q166.5 396 100 448" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><path d="M500 505 Q474 450.5 420 420" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><path d="M720 575 Q624 528 500 505" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"></path><g class="lm"><path d="M590 198 L597 205 L590 212 L583 205Z" fill="var(--gold)" stroke="var(--card)" stroke-width="2"></path><text x="590" y="227" text-anchor="middle">Temple of Time</text></g><g class="lm"><path d="M500 63 L507 70 L500 77 L493 70Z" fill="var(--gold)" stroke="var(--card)" stroke-width="2"></path><text x="488" y="75" text-anchor="end">Dodongo's Cavern</text></g><g class="lm"><path d="M965 73 L972 80 L965 87 L958 80Z" fill="var(--gold)" stroke="var(--card)" stroke-width="2"></path><text x="953" y="85" text-anchor="end">Ice Cavern</text></g><g class="lm"><path d="M880 381 L887 388 L880 395 L873 388Z" fill="var(--gold)" stroke="var(--card)" stroke-width="2"></path><text x="880" y="410" text-anchor="middle">Sacred Forest Meadow</text></g><g class="lm"><path d="M960 333 L967 340 L960 347 L953 340Z" fill="var(--gold)" stroke="var(--card)" stroke-width="2"></path><text x="948" y="345" text-anchor="end">Forest Temple</text></g><g class="lm"><path d="M838 633 L845 640 L838 647 L831 640Z" fill="var(--gold)" stroke="var(--card)" stroke-width="2"></path><text x="838" y="662" text-anchor="middle">Deku Tree</text></g><g class="lm"><path d="M150 553 L157 560 L150 567 L143 560Z" fill="var(--gold)" stroke="var(--card)" stroke-width="2"></path><text x="162" y="565" text-anchor="start">Haunted Wasteland</text></g><g class="lm"><path d="M55 661 L62 668 L55 675 L48 668Z" fill="var(--gold)" stroke="var(--card)" stroke-width="2"></path><text x="67" y="673" text-anchor="start">Spirit Temple</text></g><g class="lm"><path d="M318 683 L325 690 L318 697 L311 690Z" fill="var(--gold)" stroke="var(--card)" stroke-width="2"></path><text x="318" y="712" text-anchor="middle">Water Temple</text></g><g class="lm"><path d="M760 161 L767 168 L760 175 L753 168Z" fill="var(--gold)" stroke="var(--card)" stroke-width="2"></path><text x="748" y="173" text-anchor="end">Shadow Temple</text></g><g class="lm"><path d="M700 3 L707 10 L700 17 L693 10Z" fill="var(--gold)" stroke="var(--card)" stroke-width="2"></path><text x="712" y="15" text-anchor="start">Fire Temple</text></g><g class="node" data-r="kokiri" tabindex="0" role="button" aria-label="Kokiri Forest" transform="translate(720,575)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="0" y="52" text-anchor="middle">Kokiri Forest</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">2</text></g></g><g class="node" data-r="lostwoods" tabindex="0" role="button" aria-label="Lost Woods" transform="translate(810,465)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="0" y="52" text-anchor="middle">Lost Woods</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">7</text></g></g><g class="node" data-r="field" tabindex="0" role="button" aria-label="Hyrule Field" transform="translate(500,505)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="0" y="52" text-anchor="middle">Hyrule Field</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">5</text></g></g><g class="node" data-r="ranch" tabindex="0" role="button" aria-label="Lon Lon Ranch" transform="translate(420,420)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="0" y="52" text-anchor="middle">Lon Lon Ranch</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">8</text></g></g><g class="node" data-r="castle" tabindex="0" role="button" aria-label="Castle Town" transform="translate(480,240)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="0" y="52" text-anchor="middle">Castle Town</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">11</text></g></g><g class="node" data-r="kakariko" tabindex="0" role="button" aria-label="Kakariko Village" transform="translate(690,262)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="0" y="52" text-anchor="middle">Kakariko Village</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">14</text></g></g><g class="node" data-r="graveyard" tabindex="0" role="button" aria-label="Graveyard" transform="translate(790,205)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="34" y="7" text-anchor="start">Graveyard</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">9</text></g></g><g class="node" data-r="deathmtn" tabindex="0" role="button" aria-label="Death Mountain" transform="translate(560,128)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="0" y="52" text-anchor="middle">Death Mountain</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">3</text></g></g><g class="node" data-r="goron" tabindex="0" role="button" aria-label="Goron City" transform="translate(720,110)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="34" y="7" text-anchor="start">Goron City</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">1</text></g></g><g class="node" data-r="crater" tabindex="0" role="button" aria-label="DM Crater" transform="translate(640,38)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="34" y="7" text-anchor="start">DM Crater</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">4</text></g></g><g class="node" data-r="zriver" tabindex="0" role="button" aria-label="Zora's River" transform="translate(760,375)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="0" y="52" text-anchor="middle">Zora's River</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">5</text></g></g><g class="node" data-r="zdomain" tabindex="0" role="button" aria-label="Zora's Domain" transform="translate(905,275)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="-34" y="7" text-anchor="end">Zora's Domain</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">2</text></g></g><g class="node" data-r="zfountain" tabindex="0" role="button" aria-label="Zora's Fountain" transform="translate(930,140)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="-34" y="7" text-anchor="end">Zora's Fountain</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">3</text></g></g><g class="node" data-r="lake" tabindex="0" role="button" aria-label="Lake Hylia" transform="translate(300,612)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="0" y="52" text-anchor="middle">Lake Hylia</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">7</text></g></g><g class="node" data-r="gvalley" tabindex="0" role="button" aria-label="Gerudo Valley" transform="translate(205,368)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="0" y="52" text-anchor="middle">Gerudo Valley</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">2</text></g></g><g class="node" data-r="fortress" tabindex="0" role="button" aria-label="Gerudo Fortress" transform="translate(100,448)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="-28" y="52" text-anchor="start">Gerudo Fortress</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">3</text></g></g><g class="node" data-r="colossus" tabindex="0" role="button" aria-label="Desert Colossus" transform="translate(78,595)">
+  <circle class="ring" r="27"></circle><circle r="12" fill="var(--forest)" opacity=".85"></circle>
+  <text class="lbl" x="-28" y="52" text-anchor="start">Desert Colossus</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"></circle><text class="bt" y="6" text-anchor="middle">3</text></g></g></svg>
+   <p class="maphint">Badges show how many items you still have to find there (with the current filters). Gold diamonds mark dungeons and landmarks. The layout follows Hyrule's real geography, but it's my own drawing, not the game's map.</p>
+  </div>
+
+  <div class="panel">
+   <div class="filters">
+    <select id="region" class="search" aria-label="Region"><option value="all">All of Hyrule</option><option value="kokiri">Kokiri Forest</option><option value="lostwoods">Lost Woods</option><option value="field">Hyrule Field</option><option value="ranch">Lon Lon Ranch</option><option value="castle">Castle Town</option><option value="kakariko">Kakariko Village</option><option value="graveyard">Graveyard</option><option value="deathmtn">Death Mountain</option><option value="goron">Goron City</option><option value="crater">DM Crater</option><option value="zriver">Zora's River</option><option value="zdomain">Zora's Domain</option><option value="zfountain">Zora's Fountain</option><option value="lake">Lake Hylia</option><option value="gvalley">Gerudo Valley</option><option value="fortress">Gerudo Fortress</option><option value="colossus">Desert Colossus</option></select>
+    <input id="q" class="search" type="search" placeholder="Search (e.g. Cucco, bean, fishing)" aria-label="Search">
+    <div class="row" id="cats" aria-label="Categories"><button class="chip" data-c="hp" aria-pressed="true"><span class="dot" style="background:var(--hp)"></span>Heart Pieces</button><button class="chip" data-c="up" aria-pressed="true"><span class="dot" style="background:var(--up)"></span>Fairies &amp; upgrades</button><button class="chip" data-c="bm" aria-pressed="true"><span class="dot" style="background:var(--bm)"></span>Bottles &amp; masks</button><button class="chip" data-c="ss" aria-pressed="true"><span class="dot" style="background:var(--ss)"></span>Skulltulas &amp; secrets</button></div>
+    <div class="row" id="ages" aria-label="Age"><button class="chip" data-v="all" aria-pressed="true">Any age</button><button class="chip" data-v="c" aria-pressed="false">Child</button><button class="chip" data-v="a" aria-pressed="false">Adult</button></div>
+    <div class="row" id="stat" aria-label="Status"><button class="chip" data-v="all" aria-pressed="true">All</button><button class="chip" data-v="todo" aria-pressed="false">To find</button><button class="chip" data-v="done" aria-pressed="false">Found</button></div>
+   </div>
+   <p class="blurb" id="nojs" style="background: var(--bg); border: 1.5px solid var(--gold); border-radius: 12px; padding: 10px 12px; color: var(--ink);"><b>Viewing a preview?</b> The Files app preview on iPad shows everything but can't run the buttons, filters or checkboxes. To use them, open this page's web address in Safari (you can tap Share, then Add to Home Screen, to keep it like an app).</p>
+   <div class="rhead"><h2 id="rTitle">All of Hyrule</h2><small id="rCount">0 of 89 found</small></div>
+   <p class="blurb" id="rBlurb">Every collectible we found, grouped by type. Tap a region on the map to narrow it down.</p>
+   <div id="list"><div class="cat">Heart Pieces (0/36)</div>
+  <div class="item"><input type="checkbox" id="hp0">
+  <label for="hp0"><div class="t">Skull Kids' ocarina game</div><div class="d">Enter the Lost Woods and go right, then drop down the ledge. Copy the two Skull Kids' tune 3 times in a row (blue rupee, red rupee, then the Heart Piece).</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 1</span><span class="tag">Lost Woods</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp1">
+  <label for="hp1"><div class="t">Ruined tower tunnel</div><div class="d">In the far southwest corner of the corral, go into the ruined tower. Move the boxes (pull the middle one away) and crawl through the tunnel.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 2</span><span class="tag">Lon Lon Ranch</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp2">
+  <label for="hp2"><div class="t">Chest across the valley</div><div class="d">The bridge gate is shut, so carry the nearby Cucco and glide across the valley to the big treasure chest.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 2</span><span class="tag">Gerudo Valley</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp3">
+  <label for="hp3"><div class="t">Behind the waterfall</div><div class="d">Glide down with a Cucco to the big ledge by the river, then to a second ledge by the water. Follow the path behind the waterfall.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 2</span><span class="tag">Gerudo Valley</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp4">
+  <label for="hp4"><div class="t">Top-right grave</div><div class="d">Pull back the big grave in the top-right row against the wall, drop in and open the chest. No Sun's Song needed in the remake.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 3</span><span class="tag">Graveyard</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp5">
+  <label for="hp5"><div class="t">Dampé's digging tour</div><div class="d">At night, before midnight. 10 rupees a dig, and one random spot holds the Heart Piece. Try in front of the Hylian Shield grave, and reload if you run out of rupees.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 3</span><span class="tag">Graveyard</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp6">
+  <label for="hp6"><div class="t">Man on the rooftop</div><div class="d">Carry a Cucco up the ladder to the hill behind the Windmill and glide over the blue roof to the man lying on the rooftop by the wooden tower.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 3</span><span class="tag">Kakariko Village</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp7">
+  <label for="hp7"><div class="t">Lost dog Richard</div><div class="d">At night, after opening the Kakariko gate. The white dog in the back alleys follows you, so walk it to the lady in the blue dress.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 3</span><span class="tag">Castle Town</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp8">
+  <label for="hp8"><div class="t">Skull Kid on the stump</div><div class="d">Enter and go left. Stand on the low stump across from the Skull Kid and play Saria's Song.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 3</span><span class="tag">Lost Woods</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp9">
+  <label for="hp9"><div class="t">Spinning pot</div><div class="d">Light Darunia's torches with a Deku Stick so the big pot spins, then drop a Bomb in the top. The happy face gives the Heart Piece (plain face = 10 Bombs, sad face = 1 rupee).</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 4</span><span class="tag">Goron City</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp10">
+  <label for="hp10"><div class="t">Alcove below the mesh</div><div class="d">After Dodongo's Cavern. Run down the slope, go right between two rocks and drop just below the mesh. Be quick, because the heat hurts after about 4 seconds.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 4</span><span class="tag">DM Crater</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp11">
+  <label for="hp11"><div class="t">Business Scrub</div><div class="d">On the low ledge by the broken bridge (northwest). 100 rupees.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 4</span><span class="tag">DM Crater</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp12">
+  <label for="hp12"><div class="t">Impa's cow-shed roof</div><div class="d">Ride the owl down from the top of Death Mountain. He lands you on Impa's roof, so jump across to the cow shed.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 4</span><span class="tag">Kakariko Village</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp13">
+  <label for="hp13"><div class="t">Bombchu Bowling, Expert</div><div class="d">Open after Dodongo's Cavern. Basic = Bombchus, Advanced = bigger Bomb Bag, Expert = Heart Piece.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 4</span><span class="tag">Castle Town</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp14">
+  <label for="hp14"><div class="t">Cucco grotto glide</div><div class="d">Take the lone Cucco from the upper river into the top-left grotto, then glide past the ledge with the Sheikah stone.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 4</span><span class="tag">Zora's River</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp15">
+  <label for="hp15"><div class="t">Glide across the falls</div><div class="d">Grab the Cucco past the bean seller's gate, carry it to the Zora's Domain entrance and glide to the tiny platform to the northwest.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 4</span><span class="tag">Zora's River</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp16">
+  <label for="hp16"><div class="t">Torch run</div><div class="d">Light a Deku Stick at King Zora's torches and light every torch on the way down, ending with the two behind the waterfall. A chest appears.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 4</span><span class="tag">Zora's Domain</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp17">
+  <label for="hp17"><div class="t">Fishing pond, 50 cm+</div><div class="d">Child: catch a fish of 50 cm or more and show the owner. Wiggle the line to get a bite, then hold against its pull and reel in with ZR.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 4</span><span class="tag">Lake Hylia</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp18">
+  <label for="hp18"><div class="t">Windmill ledge</div><div class="d">After winning the Hookshot from Dampé, Hookshot to the far ledge, go up into the Windmill and cross its moving parts.</div>
+  <div class="tags"><span class="tag hp">Adult</span><span class="tag">Chapter 6</span><span class="tag">Kakariko Village</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp19">
+  <label for="hp19"><div class="t">Dampé race under 1 minute</div><div class="d">Race his ghost again and beat it in under a minute. Keep sprinting and dodge his fireballs.</div>
+  <div class="tags"><span class="tag hp">Adult</span><span class="tag">Chapter 6</span><span class="tag">Graveyard</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp20">
+  <label for="hp20"><div class="t">Bean flower (graveyard)</div><div class="d">Plant a bean as a child by the dead tree on the north side. As an adult, ride the flower.</div>
+  <div class="tags"><span class="tag hp">Adult</span><span class="tag">Chapter 6</span><span class="tag">Graveyard</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp21">
+  <label for="hp21"><div class="t">Lab roof bean</div><div class="d">Plant a bean as a child outside the lab. As an adult, ride the flower up and climb the ladder.</div>
+  <div class="tags"><span class="tag hp">Adult</span><span class="tag">Chapter 6</span><span class="tag">Lake Hylia</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp22">
+  <label for="hp22"><div class="t">Dodongo's Cavern bean</div><div class="d">Plant a bean as a child at the cavern entrance. As an adult, ride the flower to a high ledge.</div>
+  <div class="tags"><span class="tag hp">Adult</span><span class="tag">Chapter 6</span><span class="tag">Death Mountain</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp23">
+  <label for="hp23"><div class="t">Iceberg corner</div><div class="d">Frozen fountain: hop across the icebergs to the northeast corner.</div>
+  <div class="tags"><span class="tag hp">Adult</span><span class="tag">Chapter 9</span><span class="tag">Zora's Fountain</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp24">
+  <label for="hp24"><div class="t">Fountain floor</div><div class="d">Sink with the Iron Boots (Zora Tunic on) and look in the ring of green rupees.</div>
+  <div class="tags"><span class="tag hp">Adult</span><span class="tag">Chapter 9</span><span class="tag">Zora's Fountain</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp25">
+  <label for="hp25"><div class="t">Lab diving challenge</div><div class="d">With the Golden Scale, dive to the bottom of the scientist's 9-meter pool, then talk to him.</div>
+  <div class="tags"><span class="tag hp">Adult</span><span class="tag">Chapter 10</span><span class="tag">Lake Hylia</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp26">
+  <label for="hp26"><div class="t">Frogs + Song of Storms</div><div class="d">As a child, play the Song of Storms for the frogs (learned as an adult in the Windmill).</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 11</span><span class="tag">Zora's River</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp27">
+  <label for="hp27"><div class="t">Frog fly game</div><div class="d">After playing all 6 non-warp songs to the frogs: L, Y, A, R, Y, A, R, L, R, L, R, A, Y, L.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 11</span><span class="tag">Zora's River</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp28">
+  <label for="hp28"><div class="t">Password scrub</div><div class="d">Bomb the cracked stone east of the castle gate along the moat. The password is written on a nearby tree in the future (adult). Buy it for 100 rupees as a child.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 11</span><span class="tag">Hyrule Field</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp29">
+  <label for="hp29"><div class="t">Locked chest by Gerudo Valley</div><div class="d">Adult Link finds it empty. Come back as a child after the Forest Temple and open it.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 11</span><span class="tag">Hyrule Field</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp30">
+  <label for="hp30"><div class="t">Treasure Chest game</div><div class="d">Open at night, 10 rupees. Use the Lens of Truth to see which chests hold keys.</div>
+  <div class="tags"><span class="tag hp">Child</span><span class="tag">Chapter 11</span><span class="tag">Castle Town</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp31">
+  <label for="hp31"><div class="t">Crater bean</div><div class="d">Warp in with the Bolero of Fire as a child and plant a bean fast. As an adult, ride it to the top of a rock pillar.</div>
+  <div class="tags"><span class="tag hp">Adult</span><span class="tag">Chapter 11</span><span class="tag">DM Crater</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp32">
+  <label for="hp32"><div class="t">Scarecrow chest</div><div class="d">At a gap too wide to cross, play your Scarecrow's Song, Hookshot to Pierre and open the chest on the left.</div>
+  <div class="tags"><span class="tag hp">Adult</span><span class="tag">Chapter 13</span><span class="tag">Gerudo Fortress</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp33">
+  <label for="hp33"><div class="t">Horseback archery</div><div class="d">Needs Epona and the membership card. Shoot pots and targets for over 750 points.</div>
+  <div class="tags"><span class="tag hp">Adult</span><span class="tag">Chapter 13</span><span class="tag">Gerudo Fortress</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp34">
+  <label for="hp34"><div class="t">Colossus bean</div><div class="d">Plant a bean as a child (warp with the Requiem of Spirit). As an adult, ride across the desert to the stone archway.</div>
+  <div class="tags"><span class="tag hp">Adult</span><span class="tag">Chapter 14</span><span class="tag">Desert Colossus</span></div></label></div>
+  <div class="item"><input type="checkbox" id="hp35">
+  <label for="hp35"><div class="t">50 Gold Skulltula tokens</div><div class="d">Turn in 50 tokens at the House of Skulltula.</div>
+  <div class="tags"><span class="tag hp">Any age</span><span class="tag">Chapter 14</span><span class="tag">Kakariko Village</span></div></label></div><div class="cat">Fairies &amp; upgrades (0/23)</div>
+  <div class="item"><input type="checkbox" id="up44">
+  <label for="up44"><div class="t">Deku theater upgrades</div><div class="d">The silent path that seems like a wrong turn leads to a grotto. Wear the Mask of Truth for a bigger Nut Bag, and the Skull Mask for a bigger Stick Bag.</div>
+  <div class="tags"><span class="tag up">Child</span><span class="tag">Lost Woods</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up42">
+  <label for="up42"><div class="t">Deku Seed Bag (40)</div><div class="d">Go right from the entrance and shoot the target 3 times with the Slingshot.</div>
+  <div class="tags"><span class="tag up">Child</span><span class="tag">Chapter 1</span><span class="tag">Lost Woods</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up43">
+  <label for="up43"><div class="t">Deku Stick Bag</div><div class="d">Business Scrub up the vines (40 rupees). Block him with your shield first.</div>
+  <div class="tags"><span class="tag up">Child</span><span class="tag">Chapter 1</span><span class="tag">Lost Woods</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up45">
+  <label for="up45"><div class="t">Biggest Deku Seed Bag</div><div class="d">Win the Shooting Gallery as a child. Replays pay 20 or 30 rupees, which makes it a good rupee farm.</div>
+  <div class="tags"><span class="tag up">Child</span><span class="tag">Chapter 2</span><span class="tag">Castle Town</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up54">
+  <label for="up54"><div class="t">Epona's Song</div><div class="d">Daytime, after waking Talon. Lock on to Malon in the corral and take out your ocarina.</div>
+  <div class="tags"><span class="tag up">Child</span><span class="tag">Chapter 2</span><span class="tag">Lon Lon Ranch</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up56">
+  <label for="up56"><div class="t">Scarecrow's Song setup</div><div class="d">As a child, make up an 8-note song for the scarecrow and write it down. As an adult, play it to summon Pierre.</div>
+  <div class="tags"><span class="tag up">Child</span><span class="tag">Chapter 2</span><span class="tag">Lake Hylia</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up49">
+  <label for="up49"><div class="t">Adult's Wallet</div><div class="d">10 Gold Skulltula tokens at the House of Skulltula (holds 500 rupees).</div>
+  <div class="tags"><span class="tag up">Any age</span><span class="tag">Chapter 3</span><span class="tag">Kakariko Village</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up50">
+  <label for="up50"><div class="t">Echo Gem</div><div class="d">20 tokens. It glows and beeps when a Gold Skulltula is near.</div>
+  <div class="tags"><span class="tag up">Any age</span><span class="tag">Chapter 3</span><span class="tag">Kakariko Village</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up51">
+  <label for="up51"><div class="t">Free Hylian Shield</div><div class="d">At night, pull back the 2nd grave from the right in the front row and drop in. Watch out for the ReDead. Don't pay 80 rupees in the shop!</div>
+  <div class="tags"><span class="tag up">Child</span><span class="tag">Chapter 3</span><span class="tag">Graveyard</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up52">
+  <label for="up52"><div class="t">Sun's Song (early)</div><div class="d">Play Zelda's Lullaby at the big stone, beat the 4 bats and slip past the ReDeads to the royal tomb wall.</div>
+  <div class="tags"><span class="tag up">Child</span><span class="tag">Chapter 3</span><span class="tag">Graveyard</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up36">
+  <label for="up36"><div class="t">Din's Fire (Great Fairy)</div><div class="d">At the summit, bomb the rocks at her entrance. In the remake, this fairy gives Din's Fire. You need it for the Shadow Temple. Bring rupees.</div>
+  <div class="tags"><span class="tag up">Any age</span><span class="tag">Chapter 4</span><span class="tag">Death Mountain</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up37">
+  <label for="up37"><div class="t">Spin Attack (Great Fairy)</div><div class="d">Bomb her entrance near Hyrule Castle. She only appears after you've visited the Death Mountain fairy.</div>
+  <div class="tags"><span class="tag up">Child</span><span class="tag">Chapter 4</span><span class="tag">Castle Town</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up38">
+  <label for="up38"><div class="t">Farore's Wind (100 rupees)</div><div class="d">Swim across Zora's Fountain to the far side.</div>
+  <div class="tags"><span class="tag up">Child</span><span class="tag">Chapter 4</span><span class="tag">Zora's Fountain</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up46">
+  <label for="up46"><div class="t">Bigger Bomb Bag</div><div class="d">Bombchu Bowling, Advanced level.</div>
+  <div class="tags"><span class="tag up">Child</span><span class="tag">Chapter 4</span><span class="tag">Castle Town</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up47">
+  <label for="up47"><div class="t">Silver Scale</div><div class="d">Win the diving game at the top of Zora's Domain.</div>
+  <div class="tags"><span class="tag up">Child</span><span class="tag">Chapter 4</span><span class="tag">Zora's Domain</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up53">
+  <label for="up53"><div class="t">Song of Storms</div><div class="d">In the Windmill, take out your ocarina near the man to learn it. Needed for the Bottom of the Well.</div>
+  <div class="tags"><span class="tag up">Adult</span><span class="tag">Chapter 6</span><span class="tag">Kakariko Village</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up55">
+  <label for="up55"><div class="t">Win Epona</div><div class="d">Pay to ride, call Epona with her song and beat Ingo's races.</div>
+  <div class="tags"><span class="tag up">Adult</span><span class="tag">Chapter 6</span><span class="tag">Lon Lon Ranch</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up58">
+  <label for="up58"><div class="t">Biggoron's Sword</div><div class="d">Trading quest: Pocket Egg, Cojiro, Odd Mushroom (4 minutes), Odd Potion, Poacher's Saw, Broken Sword, Prescription, Eyeball Frog (2.5 minutes), Eye Drops, then the Claim Check. Wait 3 days (the Sun's Song speeds it up).</div>
+  <div class="tags"><span class="tag up">Adult</span><span class="tag">Chapter 6</span><span class="tag">Death Mountain</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up39">
+  <label for="up39"><div class="t">Double Magic (200 rupees)</div><div class="d">Smash the extra-tough rocks with the Megaton Hammer.</div>
+  <div class="tags"><span class="tag up">Adult</span><span class="tag">Chapter 8</span><span class="tag">DM Crater</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up48">
+  <label for="up48"><div class="t">Golden Scale</div><div class="d">Adult: catch the biggest fish in the fishing pond (about 15 lb).</div>
+  <div class="tags"><span class="tag up">Adult</span><span class="tag">Chapter 10</span><span class="tag">Lake Hylia</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up40">
+  <label for="up40"><div class="t">Nayru's Love (300 rupees)</div><div class="d">In a cave on the north wall of the Colossus.</div>
+  <div class="tags"><span class="tag up">Adult</span><span class="tag">Chapter 13</span><span class="tag">Desert Colossus</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up57">
+  <label for="up57"><div class="t">Ice Arrows</div><div class="d">Beat the Gerudo Training Ground (needs the membership card).</div>
+  <div class="tags"><span class="tag up">Adult</span><span class="tag">Chapter 13</span><span class="tag">Gerudo Fortress</span></div></label></div>
+  <div class="item"><input type="checkbox" id="up41">
+  <label for="up41"><div class="t">Double Defense (500 rupees)</div><div class="d">Outside Ganon's Castle, lift the huge pillar with the Golden Gauntlets.</div>
+  <div class="tags"><span class="tag up">Adult</span><span class="tag">Chapter 15</span><span class="tag">Castle Town</span></div></label></div><div class="cat">Bottles &amp; masks (0/10)</div>
+  <div class="item"><input type="checkbox" id="bm63">
+  <label for="bm63"><div class="t">Poe Collector bottle (unconfirmed)</div><div class="d">Players report the wounded soldier from the back alley becomes the Poe Collector and gives a bottle for Big Poes. Not shown in the videos.</div>
+  <div class="tags"><span class="tag bm">Adult</span><span class="tag">Castle Town</span><span class="tag warn">not confirmed in remake</span></div></label></div>
+  <div class="item"><input type="checkbox" id="bm64">
+  <label for="bm64"><div class="t">Mask of Truth</div><div class="d">Borrow masks from the Happy Mask Shop, sell each one and pay him back. Once you've sold them all you get the Mask of Truth. Gossip Stones then give hints.</div>
+  <div class="tags"><span class="tag bm">Child</span><span class="tag">Castle Town</span></div></label></div>
+  <div class="item"><input type="checkbox" id="bm65">
+  <label for="bm65"><div class="t">Keaton Mask: gate guard</div><div class="d">The guard at the Death Mountain gate wants it. If you refuse him, he locks the gate until you give it to him.</div>
+  <div class="tags"><span class="tag bm">Child</span><span class="tag">Kakariko Village</span></div></label></div>
+  <div class="item"><input type="checkbox" id="bm66">
+  <label for="bm66"><div class="t">Bunny Hood: Running Man</div><div class="d">Sell it to the Running Man. Wear it at night and Stalchildren ignore you.</div>
+  <div class="tags"><span class="tag bm">Child</span><span class="tag">Hyrule Field</span></div></label></div>
+  <div class="item"><input type="checkbox" id="bm67">
+  <label for="bm67"><div class="t">Skull Mask (as in original)</div><div class="d">Sold to the Skull Kid in the Lost Woods, as in the original game. Keese won't attack you while you wear it.</div>
+  <div class="tags"><span class="tag bm">Child</span><span class="tag">Lost Woods</span><span class="tag warn">not confirmed in remake</span></div></label></div>
+  <div class="item"><input type="checkbox" id="bm68">
+  <label for="bm68"><div class="t">Spooky Mask (as in original)</div><div class="d">Sold to the graveyard kid, as in the original game.</div>
+  <div class="tags"><span class="tag bm">Child</span><span class="tag">Graveyard</span><span class="tag warn">not confirmed in remake</span></div></label></div>
+  <div class="item"><input type="checkbox" id="bm59">
+  <label for="bm59"><div class="t">Bottle #1: Potion Shop bug</div><div class="d">Go into the Potion Shop, take the owner's bottle, press R, pick the bottle and press ZR to catch his bug. You keep the bottle and get a red potion.</div>
+  <div class="tags"><span class="tag bm">Child</span><span class="tag">Chapter 2</span><span class="tag">Castle Town</span></div></label></div>
+  <div class="item"><input type="checkbox" id="bm61">
+  <label for="bm61"><div class="t">Bottle #3: Super Cucco game</div><div class="d">After waking Talon at the castle, go in the left door and find his 3 special Cuccos. Prize: Lon Lon Milk in a bottle.</div>
+  <div class="tags"><span class="tag bm">Child</span><span class="tag">Chapter 2</span><span class="tag">Lon Lon Ranch</span></div></label></div>
+  <div class="item"><input type="checkbox" id="bm60">
+  <label for="bm60"><div class="t">Bottle #2: Cucco Lady</div><div class="d">Return all 7 Cuccos: by the entrance, by the brick wall, on a ledge (glide), in a shaking box (roll into it), ahead-left of the big tree, and two behind the fence by the graveyard.</div>
+  <div class="tags"><span class="tag bm">Child</span><span class="tag">Chapter 3</span><span class="tag">Kakariko Village</span></div></label></div>
+  <div class="item"><input type="checkbox" id="bm62">
+  <label for="bm62"><div class="t">Bottle #4: Ruto's Letter</div><div class="d">Dive through the tunnel from Zora's Domain. The bottle is underwater near the start of the lake. Show the letter to King Zora.</div>
+  <div class="tags"><span class="tag bm">Child</span><span class="tag">Chapter 4</span><span class="tag">Lake Hylia</span></div></label></div><div class="cat">Skulltulas &amp; secrets (0/20)</div>
+  <div class="item"><input type="checkbox" id="ss86">
+  <label for="ss86"><div class="t">Giant Stalchild</div><div class="d">At night as a child, defeat 10 Stalchildren in a row and a giant one appears (blue rupee).</div>
+  <div class="tags"><span class="tag ss">Child</span><span class="tag">Hyrule Field</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss79">
+  <label for="ss79"><div class="t">5 hidden rupees</div><div class="d">Around the side of the Kokiri Shop. They help you reach 40 rupees for the Deku Shield.</div>
+  <div class="tags"><span class="tag ss">Child</span><span class="tag">Chapter 1</span><span class="tag">Kokiri Forest</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss76">
+  <label for="ss76"><div class="t">Skulltula: tree by the house</div><div class="d">At night, roll into the tree left of the house.</div>
+  <div class="tags"><span class="tag ss">Child</span><span class="tag">Chapter 2</span><span class="tag">Lon Lon Ranch</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss81">
+  <label for="ss81"><div class="t">Free milk</div><div class="d">Hold an empty bottle and play Epona's Song next to a cow.</div>
+  <div class="tags"><span class="tag ss">Any age</span><span class="tag">Chapter 2</span><span class="tag">Lon Lon Ranch</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss69">
+  <label for="ss69"><div class="t">Skulltula: entrance tree</div><div class="d">At night, roll into the tree at the village entrance.</div>
+  <div class="tags"><span class="tag ss">Child</span><span class="tag">Chapter 3</span><span class="tag">Kakariko Village</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss70">
+  <label for="ss70"><div class="t">Skulltula: construction site</div><div class="d">On the building under construction.</div>
+  <div class="tags"><span class="tag ss">Child</span><span class="tag">Chapter 3</span><span class="tag">Kakariko Village</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss71">
+  <label for="ss71"><div class="t">Skulltula: house wall</div><div class="d">On the side of the house straight ahead.</div>
+  <div class="tags"><span class="tag ss">Child</span><span class="tag">Chapter 3</span><span class="tag">Kakariko Village</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss72">
+  <label for="ss72"><div class="t">Skulltula: watchtower</div><div class="d">Shoot it with the Slingshot, then climb the ladder.</div>
+  <div class="tags"><span class="tag ss">Child</span><span class="tag">Chapter 3</span><span class="tag">Kakariko Village</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss73">
+  <label for="ss73"><div class="t">Skulltula: back of a house</div><div class="d">On the back of the house by the north gate.</div>
+  <div class="tags"><span class="tag ss">Child</span><span class="tag">Chapter 3</span><span class="tag">Kakariko Village</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss74">
+  <label for="ss74"><div class="t">Skulltula: bug in soft soil</div><div class="d">Catch the bug under the rock by the stairs and drop it on the soft soil up the stairs to the left.</div>
+  <div class="tags"><span class="tag ss">Child</span><span class="tag">Chapter 3</span><span class="tag">Graveyard</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss80">
+  <label for="ss80"><div class="t">Fairy fountain grotto</div><div class="d">At the stairs up to the Sacred Forest Meadow, turn around and drop into the hole. Fill your bottles with fairies.</div>
+  <div class="tags"><span class="tag ss">Child</span><span class="tag">Chapter 3</span><span class="tag">Lost Woods</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss75">
+  <label for="ss75"><div class="t">Skulltula: Dampé's door</div><div class="d">Hanging right of Dampé's hut. Needs the Boomerang.</div>
+  <div class="tags"><span class="tag ss">Child</span><span class="tag">Chapter 4</span><span class="tag">Graveyard</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss77">
+  <label for="ss77"><div class="t">Skulltula: high wall</div><div class="d">High up at the ranch. Needs the Boomerang.</div>
+  <div class="tags"><span class="tag ss">Child</span><span class="tag">Chapter 4</span><span class="tag">Lon Lon Ranch</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss78">
+  <label for="ss78"><div class="t">Skulltula: ruined tower</div><div class="d">Inside the ruined tower, up high. Needs the Boomerang.</div>
+  <div class="tags"><span class="tag ss">Child</span><span class="tag">Chapter 4</span><span class="tag">Lon Lon Ranch</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss82">
+  <label for="ss82"><div class="t">Cow at Link's house</div><div class="d">Beat Malon's time trial at Lon Lon Ranch as an adult.</div>
+  <div class="tags"><span class="tag ss">Adult</span><span class="tag">Chapter 6</span><span class="tag">Kokiri Forest</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss88">
+  <label for="ss88"><div class="t">Fairies from beans</div><div class="d">Play the Song of Storms at any planted bean.</div>
+  <div class="tags"><span class="tag ss">Any age</span><span class="tag">Chapter 6</span><span class="tag">Zora's River</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss87">
+  <label for="ss87"><div class="t">Read the future</div><div class="d">As an adult, read the fairy writing near the castle moat (password) and check the empty chest by Gerudo Valley. That sets up Heart Pieces as a child.</div>
+  <div class="tags"><span class="tag ss">Adult</span><span class="tag">Chapter 7</span><span class="tag">Hyrule Field</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss83">
+  <label for="ss83"><div class="t">Sinking lure</div><div class="d">After the big catch, it shows up somewhere on the pond floor. It catches rare fish, but those catches don't count for prizes.</div>
+  <div class="tags"><span class="tag ss">Adult</span><span class="tag">Chapter 10</span><span class="tag">Lake Hylia</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss84">
+  <label for="ss84"><div class="t">Oasis fairies</div><div class="d">Play the Song of Storms at the dry pond, which fills with rain and fairies.</div>
+  <div class="tags"><span class="tag ss">Adult</span><span class="tag">Chapter 13</span><span class="tag">Desert Colossus</span></div></label></div>
+  <div class="item"><input type="checkbox" id="ss85">
+  <label for="ss85"><div class="t">Hidden fairy fountain</div><div class="d">Inside Ganon's Castle, use the Lens of Truth to find it.</div>
+  <div class="tags"><span class="tag ss">Adult</span><span class="tag">Chapter 15</span><span class="tag">Castle Town</span></div></label></div></div>
+   <div class="foot">
+    
+    <span>
+     <button class="btn danger" id="reset">Reset progress</button>
+     <span class="confirm" id="confirm">Clear every tick? <button class="btn danger" id="yes">Yes, clear</button><button class="btn" id="no">Cancel</button></span>
+    </span>
+   </div>
+  </div>
+ </div>
+</div>
+
+<script>
+{
+const CATS={hp:["Heart Pieces","var(--hp)"],up:["Fairies & upgrades","var(--bm)"],bm:["Bottles & masks","var(--bm)"],ss:["Skulltulas & secrets","var(--ss)"]};
+CATS.up[1]="var(--up)";
+const REG={
+ kokiri:{n:"Kokiri Forest",x:720,y:575,b:"Link's home. The start of the game, the Deku Tree and later a cow at Link's house."},
+ lostwoods:{n:"Lost Woods",x:810,y:465,b:"A maze of tunnels that leads to the Sacred Forest Meadow. Follow Saria's music. Lots of child-only extras."},
+ field:{n:"Hyrule Field",x:500,y:505,b:"The big plain connecting everything. Two Heart Pieces involve time travel."},
+ ranch:{n:"Lon Lon Ranch",x:420,y:420,b:"Malon, Talon and Epona. Bottles, milk and an early Heart Piece."},
+ castle:{n:"Castle Town",x:480,y:240,b:"The market, minigames, Hyrule Castle, and later Ganon's Castle."},
+ kakariko:{n:"Kakariko Village",x:690,y:262,b:"The Cucco Lady, the House of Skulltula, the Windmill and lots of rooftops."},
+ graveyard:{n:"Graveyard",x:790,y:205,lp:"r",b:"Dampé, hidden graves, the royal tomb and the Shadow Temple."},
+ deathmtn:{n:"Death Mountain",x:560,y:128,b:"The trail up to Dodongo's Cavern and the summit, with Biggoron and a Great Fairy."},
+ goron:{n:"Goron City",x:720,y:110,lp:"r",b:"Home of the Gorons and Darunia. Look for the spinning pot."},
+ crater:{n:"DM Crater",x:640,y:38,lp:"r",b:"Scorching heat. Wear the Goron Tunic as an adult and move fast as a child."},
+ zriver:{n:"Zora's River",x:760,y:375,b:"Cuccos, the bean seller and the frog choir."},
+ zdomain:{n:"Zora's Domain",x:905,y:275,lp:"l",b:"King Zora, the diving game and a torch puzzle."},
+ zfountain:{n:"Zora's Fountain",x:930,y:140,lp:"l",b:"Lord Jabu-Jabu, a Great Fairy, and an ice field as an adult."},
+ lake:{n:"Lake Hylia",x:300,y:612,b:"The fishing pond, the lab, the scarecrows and the Water Temple."},
+ gvalley:{n:"Gerudo Valley",x:205,y:368,b:"A deep gorge with a river. Glide with Cuccos as a child."},
+ fortress:{n:"Gerudo Fortress",x:100,y:448,b:"The carpenters, horseback archery and the Training Ground."},
+ colossus:{n:"Desert Colossus",x:78,y:595,b:"Past the Haunted Wasteland. The Spirit Temple and a Great Fairy."}
+};
+const I=[
+// ---------- Heart Pieces ----------
+["hp","lostwoods","c",1,"Skull Kids' ocarina game","Enter the Lost Woods and go right, then drop down the ledge. Copy the two Skull Kids' tune 3 times in a row (blue rupee, red rupee, then the Heart Piece)."],
+["hp","ranch","c",2,"Ruined tower tunnel","In the far southwest corner of the corral, go into the ruined tower. Move the boxes (pull the middle one away) and crawl through the tunnel."],
+["hp","gvalley","c",2,"Chest across the valley","The bridge gate is shut, so carry the nearby Cucco and glide across the valley to the big treasure chest."],
+["hp","gvalley","c",2,"Behind the waterfall","Glide down with a Cucco to the big ledge by the river, then to a second ledge by the water. Follow the path behind the waterfall."],
+["hp","graveyard","c",3,"Top-right grave","Pull back the big grave in the top-right row against the wall, drop in and open the chest. No Sun's Song needed in the remake."],
+["hp","graveyard","c",3,"Dampé's digging tour","At night, before midnight. 10 rupees a dig, and one random spot holds the Heart Piece. Try in front of the Hylian Shield grave, and reload if you run out of rupees."],
+["hp","kakariko","c",3,"Man on the rooftop","Carry a Cucco up the ladder to the hill behind the Windmill and glide over the blue roof to the man lying on the rooftop by the wooden tower."],
+["hp","castle","c",3,"Lost dog Richard","At night, after opening the Kakariko gate. The white dog in the back alleys follows you, so walk it to the lady in the blue dress."],
+["hp","lostwoods","c",3,"Skull Kid on the stump","Enter and go left. Stand on the low stump across from the Skull Kid and play Saria's Song."],
+["hp","goron","c",4,"Spinning pot","Light Darunia's torches with a Deku Stick so the big pot spins, then drop a Bomb in the top. The happy face gives the Heart Piece (plain face = 10 Bombs, sad face = 1 rupee)."],
+["hp","crater","c",4,"Alcove below the mesh","After Dodongo's Cavern. Run down the slope, go right between two rocks and drop just below the mesh. Be quick, because the heat hurts after about 4 seconds."],
+["hp","crater","c",4,"Business Scrub","On the low ledge by the broken bridge (northwest). 100 rupees."],
+["hp","kakariko","c",4,"Impa's cow-shed roof","Ride the owl down from the top of Death Mountain. He lands you on Impa's roof, so jump across to the cow shed."],
+["hp","castle","c",4,"Bombchu Bowling, Expert","Open after Dodongo's Cavern. Basic = Bombchus, Advanced = bigger Bomb Bag, Expert = Heart Piece."],
+["hp","zriver","c",4,"Cucco grotto glide","Take the lone Cucco from the upper river into the top-left grotto, then glide past the ledge with the Sheikah stone."],
+["hp","zriver","c",4,"Glide across the falls","Grab the Cucco past the bean seller's gate, carry it to the Zora's Domain entrance and glide to the tiny platform to the northwest."],
+["hp","zdomain","c",4,"Torch run","Light a Deku Stick at King Zora's torches and light every torch on the way down, ending with the two behind the waterfall. A chest appears."],
+["hp","lake","c",4,"Fishing pond, 50 cm+","Child: catch a fish of 50 cm or more and show the owner. Wiggle the line to get a bite, then hold against its pull and reel in with ZR."],
+["hp","kakariko","a",6,"Windmill ledge","After winning the Hookshot from Dampé, Hookshot to the far ledge, go up into the Windmill and cross its moving parts."],
+["hp","graveyard","a",6,"Dampé race under 1 minute","Race his ghost again and beat it in under a minute. Keep sprinting and dodge his fireballs."],
+["hp","graveyard","a",6,"Bean flower (graveyard)","Plant a bean as a child by the dead tree on the north side. As an adult, ride the flower."],
+["hp","lake","a",6,"Lab roof bean","Plant a bean as a child outside the lab. As an adult, ride the flower up and climb the ladder."],
+["hp","deathmtn","a",6,"Dodongo's Cavern bean","Plant a bean as a child at the cavern entrance. As an adult, ride the flower to a high ledge."],
+["hp","zfountain","a",9,"Iceberg corner","Frozen fountain: hop across the icebergs to the northeast corner."],
+["hp","zfountain","a",9,"Fountain floor","Sink with the Iron Boots (Zora Tunic on) and look in the ring of green rupees."],
+["hp","lake","a",10,"Lab diving challenge","With the Golden Scale, dive to the bottom of the scientist's 9-meter pool, then talk to him."],
+["hp","zriver","c",11,"Frogs + Song of Storms","As a child, play the Song of Storms for the frogs (learned as an adult in the Windmill)."],
+["hp","zriver","c",11,"Frog fly game","After playing all 6 non-warp songs to the frogs: L, Y, A, R, Y, A, R, L, R, L, R, A, Y, L."],
+["hp","field","c",11,"Password scrub","Bomb the cracked stone east of the castle gate along the moat. The password is written on a nearby tree in the future (adult). Buy it for 100 rupees as a child."],
+["hp","field","c",11,"Locked chest by Gerudo Valley","Adult Link finds it empty. Come back as a child after the Forest Temple and open it."],
+["hp","castle","c",11,"Treasure Chest game","Open at night, 10 rupees. Use the Lens of Truth to see which chests hold keys."],
+["hp","crater","a",11,"Crater bean","Warp in with the Bolero of Fire as a child and plant a bean fast. As an adult, ride it to the top of a rock pillar."],
+["hp","fortress","a",13,"Scarecrow chest","At a gap too wide to cross, play your Scarecrow's Song, Hookshot to Pierre and open the chest on the left."],
+["hp","fortress","a",13,"Horseback archery","Needs Epona and the membership card. Shoot pots and targets for over 750 points."],
+["hp","colossus","a",14,"Colossus bean","Plant a bean as a child (warp with the Requiem of Spirit). As an adult, ride across the desert to the stone archway."],
+["hp","kakariko","b",14,"50 Gold Skulltula tokens","Turn in 50 tokens at the House of Skulltula."],
+// ---------- Fairies & upgrades ----------
+["up","deathmtn","b",4,"Din's Fire (Great Fairy)","At the summit, bomb the rocks at her entrance. In the remake, this fairy gives Din's Fire. You need it for the Shadow Temple. Bring rupees."],
+["up","castle","c",4,"Spin Attack (Great Fairy)","Bomb her entrance near Hyrule Castle. She only appears after you've visited the Death Mountain fairy."],
+["up","zfountain","c",4,"Farore's Wind (100 rupees)","Swim across Zora's Fountain to the far side."],
+["up","crater","a",8,"Double Magic (200 rupees)","Smash the extra-tough rocks with the Megaton Hammer."],
+["up","colossus","a",13,"Nayru's Love (300 rupees)","In a cave on the north wall of the Colossus."],
+["up","castle","a",15,"Double Defense (500 rupees)","Outside Ganon's Castle, lift the huge pillar with the Golden Gauntlets."],
+["up","lostwoods","c",1,"Deku Seed Bag (40)","Go right from the entrance and shoot the target 3 times with the Slingshot."],
+["up","lostwoods","c",1,"Deku Stick Bag","Business Scrub up the vines (40 rupees). Block him with your shield first."],
+["up","lostwoods","c",0,"Deku theater upgrades","The silent path that seems like a wrong turn leads to a grotto. Wear the Mask of Truth for a bigger Nut Bag, and the Skull Mask for a bigger Stick Bag."],
+["up","castle","c",2,"Biggest Deku Seed Bag","Win the Shooting Gallery as a child. Replays pay 20 or 30 rupees, which makes it a good rupee farm."],
+["up","castle","c",4,"Bigger Bomb Bag","Bombchu Bowling, Advanced level."],
+["up","zdomain","c",4,"Silver Scale","Win the diving game at the top of Zora's Domain."],
+["up","lake","a",10,"Golden Scale","Adult: catch the biggest fish in the fishing pond (about 15 lb)."],
+["up","kakariko","b",3,"Adult's Wallet","10 Gold Skulltula tokens at the House of Skulltula (holds 500 rupees)."],
+["up","kakariko","b",3,"Echo Gem","20 tokens. It glows and beeps when a Gold Skulltula is near."],
+["up","graveyard","c",3,"Free Hylian Shield","At night, pull back the 2nd grave from the right in the front row and drop in. Watch out for the ReDead. Don't pay 80 rupees in the shop!"],
+["up","graveyard","c",3,"Sun's Song (early)","Play Zelda's Lullaby at the big stone, beat the 4 bats and slip past the ReDeads to the royal tomb wall."],
+["up","kakariko","a",6,"Song of Storms","In the Windmill, take out your ocarina near the man to learn it. Needed for the Bottom of the Well."],
+["up","ranch","c",2,"Epona's Song","Daytime, after waking Talon. Lock on to Malon in the corral and take out your ocarina."],
+["up","ranch","a",6,"Win Epona","Pay to ride, call Epona with her song and beat Ingo's races."],
+["up","lake","c",2,"Scarecrow's Song setup","As a child, make up an 8-note song for the scarecrow and write it down. As an adult, play it to summon Pierre."],
+["up","fortress","a",13,"Ice Arrows","Beat the Gerudo Training Ground (needs the membership card)."],
+["up","deathmtn","a",6,"Biggoron's Sword","Trading quest: Pocket Egg, Cojiro, Odd Mushroom (4 minutes), Odd Potion, Poacher's Saw, Broken Sword, Prescription, Eyeball Frog (2.5 minutes), Eye Drops, then the Claim Check. Wait 3 days (the Sun's Song speeds it up)."],
+// ---------- Bottles & masks ----------
+["bm","castle","c",2,"Bottle #1: Potion Shop bug","Go into the Potion Shop, take the owner's bottle, press R, pick the bottle and press ZR to catch his bug. You keep the bottle and get a red potion."],
+["bm","kakariko","c",3,"Bottle #2: Cucco Lady","Return all 7 Cuccos: by the entrance, by the brick wall, on a ledge (glide), in a shaking box (roll into it), ahead-left of the big tree, and two behind the fence by the graveyard."],
+["bm","ranch","c",2,"Bottle #3: Super Cucco game","After waking Talon at the castle, go in the left door and find his 3 special Cuccos. Prize: Lon Lon Milk in a bottle."],
+["bm","lake","c",4,"Bottle #4: Ruto's Letter","Dive through the tunnel from Zora's Domain. The bottle is underwater near the start of the lake. Show the letter to King Zora."],
+["bm","castle","a",0,"Poe Collector bottle (unconfirmed)","Players report the wounded soldier from the back alley becomes the Poe Collector and gives a bottle for Big Poes. Not shown in the videos."],
+["bm","castle","c",0,"Mask of Truth","Borrow masks from the Happy Mask Shop, sell each one and pay him back. Once you've sold them all you get the Mask of Truth. Gossip Stones then give hints."],
+["bm","kakariko","c",0,"Keaton Mask: gate guard","The guard at the Death Mountain gate wants it. If you refuse him, he locks the gate until you give it to him."],
+["bm","field","c",0,"Bunny Hood: Running Man","Sell it to the Running Man. Wear it at night and Stalchildren ignore you."],
+["bm","lostwoods","c",0,"Skull Mask (as in original)","Sold to the Skull Kid in the Lost Woods, as in the original game. Keese won't attack you while you wear it."],
+["bm","graveyard","c",0,"Spooky Mask (as in original)","Sold to the graveyard kid, as in the original game."],
+// ---------- Skulltulas & secrets ----------
+["ss","kakariko","c",3,"Skulltula: entrance tree","At night, roll into the tree at the village entrance."],
+["ss","kakariko","c",3,"Skulltula: construction site","On the building under construction."],
+["ss","kakariko","c",3,"Skulltula: house wall","On the side of the house straight ahead."],
+["ss","kakariko","c",3,"Skulltula: watchtower","Shoot it with the Slingshot, then climb the ladder."],
+["ss","kakariko","c",3,"Skulltula: back of a house","On the back of the house by the north gate."],
+["ss","graveyard","c",3,"Skulltula: bug in soft soil","Catch the bug under the rock by the stairs and drop it on the soft soil up the stairs to the left."],
+["ss","graveyard","c",4,"Skulltula: Dampé's door","Hanging right of Dampé's hut. Needs the Boomerang."],
+["ss","ranch","c",2,"Skulltula: tree by the house","At night, roll into the tree left of the house."],
+["ss","ranch","c",4,"Skulltula: high wall","High up at the ranch. Needs the Boomerang."],
+["ss","ranch","c",4,"Skulltula: ruined tower","Inside the ruined tower, up high. Needs the Boomerang."],
+["ss","kokiri","c",1,"5 hidden rupees","Around the side of the Kokiri Shop. They help you reach 40 rupees for the Deku Shield."],
+["ss","lostwoods","c",3,"Fairy fountain grotto","At the stairs up to the Sacred Forest Meadow, turn around and drop into the hole. Fill your bottles with fairies."],
+["ss","ranch","b",2,"Free milk","Hold an empty bottle and play Epona's Song next to a cow."],
+["ss","kokiri","a",6,"Cow at Link's house","Beat Malon's time trial at Lon Lon Ranch as an adult."],
+["ss","lake","a",10,"Sinking lure","After the big catch, it shows up somewhere on the pond floor. It catches rare fish, but those catches don't count for prizes."],
+["ss","colossus","a",13,"Oasis fairies","Play the Song of Storms at the dry pond, which fills with rain and fairies."],
+["ss","castle","a",15,"Hidden fairy fountain","Inside Ganon's Castle, use the Lens of Truth to find it."],
+["ss","field","c",0,"Giant Stalchild","At night as a child, defeat 10 Stalchildren in a row and a giant one appears (blue rupee)."],
+["ss","field","a",7,"Read the future","As an adult, read the fairy writing near the castle moat (password) and check the empty chest by Gerudo Valley. That sets up Heart Pieces as a child."],
+["ss","zriver","b",6,"Fairies from beans","Play the Song of Storms at any planted bean."]
+];
+const items=I.map((r,i)=>({id:r[0]+i,c:r[0],r:r[1],a:r[2],ch:r[3],t:r[4],d:r[5]}));
+let done={};try{done=JSON.parse(localStorage.getItem("oot-map-v1")||"{}")}catch(e){done={}}
+const save=()=>{try{localStorage.setItem("oot-map-v1",JSON.stringify(done))}catch(e){}};
+const st={region:"all",q:"",cats:new Set(Object.keys(CATS)),age:"all",status:"all"};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[m]);
+const $=id=>document.getElementById(id);
+
+const pass=(it,ignoreRegion)=>{
+ if(!st.cats.has(it.c))return false;
+ if(!ignoreRegion&&st.region!=="all"&&it.r!==st.region)return false;
+ if(st.age==="c"&&it.a==="a")return false;
+ if(st.age==="a"&&it.a==="c")return false;
+ if(st.status==="todo"&&done[it.id])return false;
+ if(st.status==="done"&&!done[it.id])return false;
+ if(st.q){const q=st.q.toLowerCase();if(!(it.t+" "+it.d+" "+REG[it.r].n).toLowerCase().includes(q))return false}
+ return true};
+
+/* ---------- map ---------- */
+const svg=$("map");
+function drawMap(){
+ const tree=(x,y,s,c)=>`<g transform="translate(${x},${y})"><ellipse cy="${s*.85}" rx="${s*.7}" ry="${s*.2}" fill="#000" opacity=".16"/><path d="M0 ${-s} L${s*.72} ${s*.62} L${-s*.72} ${s*.62}Z" fill="${c||"var(--wood)"}"/><path d="M0 ${-s} L${s*.72} ${s*.62} L0 ${s*.62}Z" fill="#000" opacity=".14"/></g>`;
+ const forest=(pts,s,c)=>pts.map(([x,y])=>tree(x,y,s,c)).join("");
+ const peak=(x,y,s,snow)=>`<path d="M${x-s} ${y+s*.7} L${x} ${y-s*.6} L${x+s} ${y+s*.7}Z" fill="var(--rock)"/><path d="M${x} ${y-s*.6} L${x+s} ${y+s*.7} L${x+s*.2} ${y+s*.7}Z" fill="#000" opacity=".16"/>${snow?`<path d="M${x-s*.24} ${y-s*.28} L${x} ${y-s*.6} L${x+s*.24} ${y-s*.28} L${x+s*.08} ${y-s*.2} L${x-s*.06} ${y-s*.25}Z" fill="#fff" opacity=".6"/>`:""}`;
+ const house=(x,y,c)=>`<g transform="translate(${x},${y})"><rect x="-8" y="-6" width="16" height="12" fill="var(--road)"/><path d="M-11 -5 L0 -15 L11 -5Z" fill="${c||"#b5523b"}"/></g>`;
+ const grave=(x,y)=>`<path d="M${x-4} ${y+6} V${y-2} Q${x} ${y-8} ${x+4} ${y-2} V${y+6}Z" fill="var(--rock2)"/>`;
+ const mark=(x,y,t,anchor)=>`<g class="lm"><path d="M${x} ${y-7} L${x+7} ${y} L${x} ${y+7} L${x-7} ${y}Z" fill="var(--gold)" stroke="var(--card)" stroke-width="2"/><text x="${x+(anchor==="end"?-12:anchor==="start"?12:0)}" y="${anchor==="middle"?y+22:y+5}" text-anchor="${anchor||"start"}">${t}</text></g>`;
+ const land=`<rect width="1000" height="720" fill="var(--field2)"/>
+ <!-- desert & wasteland -->
+ <path d="M0 330 Q90 360 150 420 Q190 470 175 560 Q160 650 200 720 H0Z" fill="var(--sand)"/>
+ <path d="M0 330 Q90 360 150 420 Q190 470 175 560 Q160 650 200 720" fill="none" stroke="var(--rock2)" stroke-width="6" opacity=".5"/>
+ <g fill="var(--rock2)" opacity=".35">${[[40,400],[120,520],[60,500],[140,640],[30,680],[110,470]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="14" ry="4"/>`).join("")}</g>
+ <path d="M100 448 Q60 500 95 540 Q120 570 78 595" fill="none" stroke="var(--rock)" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>
+ <g transform="translate(55,640)"><rect x="-22" y="-26" width="44" height="40" rx="4" fill="var(--rock2)"/><rect x="-10" y="-44" width="20" height="22" fill="var(--rock)"/><rect x="-6" y="-2" width="12" height="16" fill="#000" opacity=".25"/></g>
+ <!-- Gerudo canyon -->
+ <path d="M0 240 Q120 230 205 300 Q240 330 330 420" fill="none" stroke="var(--rock2)" stroke-width="70" stroke-linecap="round" opacity=".75"/>
+ <path d="M0 240 Q120 230 205 300 Q240 330 330 420" fill="none" stroke="var(--rock)" stroke-width="22" stroke-linecap="round" opacity=".45"/>
+ <path d="M150 260 Q215 330 230 430 Q245 520 260 580" fill="none" stroke="var(--water)" stroke-width="9" stroke-linecap="round"/>
+ <g transform="translate(118,452)"><rect x="-26" y="-14" width="52" height="24" rx="3" fill="#c98f52"/><rect x="-10" y="-28" width="20" height="16" fill="#c98f52"/></g>
+ <!-- Hyrule Field -->
+ <path d="M330 330 Q430 300 560 315 Q660 340 660 450 Q650 570 520 610 Q400 630 350 560 Q300 470 330 330Z" fill="var(--field)"/>
+ <path d="M345 345 Q430 320 545 332" fill="none" stroke="#fff" stroke-width="3" opacity=".25"/>
+ <g transform="translate(420,420)"><circle r="44" fill="var(--field2)"/><circle r="44" fill="none" stroke="#8a5a32" stroke-width="5" stroke-dasharray="4 5"/><rect x="-14" y="-12" width="28" height="18" fill="var(--road)"/><path d="M-17 -10 L0 -22 L17 -10Z" fill="#b5523b"/></g>
+ <!-- Lake Hylia -->
+ <path d="M240 560 Q300 545 360 575 Q395 620 365 670 Q320 705 260 690 Q215 670 220 615 Q222 575 240 560Z" fill="var(--water)"/>
+ <ellipse cx="300" cy="640" rx="38" ry="18" fill="#fff" opacity=".13"/><circle cx="318" cy="660" r="9" fill="var(--field)"/><path d="M318 651 V640" stroke="var(--wood)" stroke-width="3"/>
+ <!-- castle & market -->
+ <path d="M420 175 H540 V275 H420Z" fill="var(--rock2)" opacity=".45"/>
+ <path d="M410 165 H550 V285 H410Z" fill="none" stroke="var(--rock2)" stroke-width="6"/>
+ <g transform="translate(480,170)"><rect x="-34" y="-26" width="68" height="34" fill="#d8d2c4"/><rect x="-46" y="-42" width="16" height="50" fill="#cfc8b8"/><rect x="30" y="-42" width="16" height="50" fill="#cfc8b8"/><rect x="-10" y="-56" width="20" height="64" fill="#e6e0d2"/><path d="M-12 -56 L0 -70 L12 -56Z" fill="#5b7fb8"/><path d="M-48 -42 L-38 -54 L-28 -42Z" fill="#5b7fb8"/><path d="M28 -42 L38 -54 L48 -42Z" fill="#5b7fb8"/></g>
+ <g transform="translate(590,180)"><rect x="-16" y="-14" width="32" height="22" fill="#e6e0d2"/><path d="M-19 -13 L0 -30 L19 -13Z" fill="#8c8c8c"/><rect x="-4" y="-2" width="8" height="10" fill="#000" opacity=".3"/></g>
+ <!-- Death Mountain -->
+ <path d="M440 0 H860 Q830 110 770 160 Q700 200 610 175 Q520 160 470 110Z" fill="var(--rock2)" opacity=".6"/>
+ ${peak(540,90,70,1)}${peak(800,80,75,1)}${peak(662,95,120,0)}
+ <ellipse cx="662" cy="34" rx="30" ry="12" fill="var(--lava)"/><ellipse cx="662" cy="32" rx="15" ry="5" fill="#ffd36b"/>
+ <path d="M650 12 q-8 -10 2 -16" stroke="#9aa0a6" stroke-width="5" fill="none" opacity=".6"/>
+ <path d="M670 230 Q610 180 560 128" fill="none" stroke="var(--road)" stroke-width="6" stroke-dasharray="1 10" stroke-linecap="round"/>
+ <!-- Kakariko & graveyard -->
+ <ellipse cx="680" cy="250" rx="72" ry="42" fill="var(--field)"/>
+ ${house(640,232)}${house(700,226,"#3e6db0")}${house(648,270)}${house(712,272)}
+ <g transform="translate(728,238)"><rect x="-5" y="-26" width="10" height="30" fill="#8a5a32"/><path d="M0 -26 l-14 -10 M0 -26 l14 -10 M0 -26 l-10 12 M0 -26 l10 12" stroke="#8a5a32" stroke-width="3"/></g>
+ <ellipse cx="790" cy="205" rx="50" ry="30" fill="var(--field2)"/>
+ ${grave(770,196)}${grave(786,190)}${grave(802,196)}${grave(818,206)}${grave(776,214)}
+ <!-- Zora's River, Domain, Fountain -->
+ <path d="M640 430 Q700 380 735 345 Q790 300 840 280 Q875 265 895 248" fill="none" stroke="var(--water)" stroke-width="16" stroke-linecap="round"/>
+ <path d="M640 430 Q560 520 470 580 Q420 600 365 610" fill="none" stroke="var(--water)" stroke-width="10" stroke-linecap="round" opacity=".9"/>
+ <ellipse cx="895" cy="250" rx="58" ry="40" fill="var(--water)"/><path d="M895 210 V170" stroke="var(--water)" stroke-width="12"/>
+ <ellipse cx="905" cy="120" rx="70" ry="48" fill="var(--water)"/>
+ <path d="M930 104 q22 -22 44 0 q-22 16 -44 0Z" fill="#cfd8de" opacity=".8"/>
+ <g transform="translate(965,52)"><path d="M-22 14 L-8 -16 L6 6 L16 -10 L28 14Z" fill="#cde6f5"/><path d="M-8 -16 L6 6 L-2 14Z" fill="#fff" opacity=".5"/></g>
+ <!-- Forest: Lost Woods, Kokiri, Meadow -->
+ <path d="M670 470 Q760 380 900 330 Q1000 300 1000 300 V720 H640 Q600 600 670 470Z" fill="var(--wood)" opacity=".35"/>
+ ${forest([[680,500],[700,470],[750,430],[790,410],[840,400],[870,430],[880,480],[850,520],[780,520],[740,540],[650,620],[670,660],[760,650],[800,620],[860,560],[900,600],[930,520],[960,470],[950,640],[880,680],[700,690],[960,400],[920,380],[990,560]],15)}
+ <circle cx="720" cy="575" r="40" fill="var(--field)" opacity=".9"/>${house(705,565,"#6a8f3a")}${house(738,588,"#6a8f3a")}
+ <g transform="translate(838,598)"><ellipse cy="22" rx="34" ry="8" fill="#000" opacity=".18"/><rect x="-9" y="-6" width="18" height="28" fill="#7a5233"/><circle cy="-22" r="30" fill="#3f7d3a"/><circle cx="-14" cy="-28" r="16" fill="#4f9446"/></g>
+ <ellipse cx="880" cy="365" rx="34" ry="20" fill="var(--field)"/>
+ <g transform="translate(955,330)"><rect x="-18" y="-12" width="36" height="22" fill="#7d8f6a"/><path d="M-22 -11 L0 -26 L22 -11Z" fill="#5f7552"/></g>`;
+ const lms=mark(590,205,"Temple of Time","middle")+mark(500,70,"Dodongo's Cavern","end")
+  +mark(965,80,"Ice Cavern","end")+mark(880,388,"Sacred Forest Meadow","middle")+mark(960,340,"Forest Temple","end")
+  +mark(838,640,"Deku Tree","middle")+mark(150,560,"Haunted Wasteland","start")+mark(55,668,"Spirit Temple","start")+mark(318,690,"Water Temple","middle")
+  +mark(760,168,"Shadow Temple","end")+mark(700,10,"Fire Temple","start");
+ let roads="";const R=[["field","castle"],["field","kakariko"],["kakariko","graveyard"],["kakariko","deathmtn"],["deathmtn","goron"],["goron","crater"],["field","zriver"],["zriver","zdomain"],["zdomain","zfountain"],["field","lostwoods"],["lostwoods","kokiri"],["field","lake"],["field","gvalley"],["gvalley","fortress"],["field","ranch"],["kokiri","field"]];
+ R.forEach(([a,b])=>{const A=REG[a],B=REG[b];roads+=`<path d="M${A.x} ${A.y} Q${(A.x+B.x)/2+14} ${(A.y+B.y)/2-12} ${B.x} ${B.y}" fill="none" stroke="var(--road)" stroke-width="6" stroke-linecap="round" opacity=".9"/>`});
+ svg.innerHTML=land+roads+lms+Object.entries(REG).map(([k,R])=>`<g class="node" data-r="${k}" tabindex="0" role="button" aria-label="${esc(R.n)}" transform="translate(${R.x},${R.y})">
+  <circle class="ring" r="27"/><circle r="12" fill="var(--forest)" opacity=".85"/>
+  <text class="lbl" x="${R.lp==="r"?34:R.lp==="l"?-34:R.x>870?28:R.x<130?-28:0}" y="${R.lp==="r"||R.lp==="l"?7:52}" text-anchor="${R.lp==="r"?"start":R.lp==="l"?"end":R.x>870?"end":R.x<130?"start":"middle"}">${esc(R.n)}</text>
+  <g class="bwrap" transform="translate(21,-21)"><circle class="bdg" r="16"/><text class="bt" y="6" text-anchor="middle"></text></g></g>`).join("");
+ svg.querySelectorAll(".node").forEach(n=>{
+  const go=()=>{st.region=st.region===n.dataset.r?"all":n.dataset.r;$("region").value=st.region;render();if(innerWidth<860)$("rTitle").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
+  n.addEventListener("click",go);n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})});
+}
+
+/* ---------- controls ---------- */
+$("region").innerHTML=`<option value="all">All of Hyrule</option>`+Object.entries(REG).map(([k,R])=>`<option value="${k}">${esc(R.n)}</option>`).join("");
+$("cats").innerHTML=Object.entries(CATS).map(([k,[n,c]])=>`<button class="chip" data-c="${k}" aria-pressed="true"><span class="dot" style="background:${c}"></span>${n}</button>`).join("");
+const seg=(id,key,opts)=>{$(id).innerHTML=opts.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${st[key]===v}">${l}</button>`).join("");
+ $(id).querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{st[key]=b.dataset.v;$(id).querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}))};
+seg("ages","age",[["all","Any age"],["c","Child"],["a","Adult"]]);
+seg("stat","status",[["all","All"],["todo","To find"],["done","Found"]]);
+$("cats").querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{const c=b.dataset.c;
+ if(st.cats.has(c)&&st.cats.size===1){Object.keys(CATS).forEach(k=>st.cats.add(k))}else if(st.cats.has(c))st.cats.delete(c);else st.cats.add(c);
+ $("cats").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",st.cats.has(x.dataset.c)));render()}));
+$("region").addEventListener("change",e=>{st.region=e.target.value;render()});
+$("q").addEventListener("input",e=>{st.q=e.target.value.trim();render()});
+$("reset").addEventListener("click",()=>{$("confirm").classList.add("show");$("reset").style.display="none"});
+$("no").addEventListener("click",()=>{$("confirm").classList.remove("show");$("reset").style.display=""});
+$("yes").addEventListener("click",()=>{done={};save();$("confirm").classList.remove("show");$("reset").style.display="";render()});
+
+/* ---------- render ---------- */
+const AGE={c:"Child",a:"Adult",b:"Any age"};
+function render(){
+ const hpDone=items.filter(i=>i.c==="hp"&&done[i.id]).length;
+ $("sHp").textContent=hpDone+"/36";$("mHp").style.width=(hpDone/36*100)+"%";
+ $("sHc").textContent="+"+Math.floor(hpDone/4);
+ $("sAll").textContent=items.filter(i=>done[i.id]).length+"/"+items.length;
+ svg.querySelectorAll(".node").forEach(n=>{
+  const k=n.dataset.r;const vis=items.filter(i=>i.r===k&&st.cats.has(i.c)&&!(st.age==="c"&&i.a==="a")&&!(st.age==="a"&&i.a==="c"));
+  const left=vis.filter(i=>!done[i.id]).length;
+  n.classList.toggle("on",st.region===k);
+  const w=n.querySelector(".bwrap");w.style.display=vis.length?"":"none";
+  n.querySelector(".bdg").classList.toggle("done",left===0);
+  n.querySelector(".bt").textContent=left===0?"✓":left});
+ const R=st.region==="all"?null:REG[st.region];
+ $("rTitle").textContent=R?R.n:"All of Hyrule";
+ $("rBlurb").textContent=R?R.b:"Every collectible we found, grouped by type. Tap a region on the map to narrow it down.";
+ const list=items.filter(i=>pass(i));
+ $("rCount").textContent=list.filter(i=>done[i.id]).length+" of "+list.length+" found";
+ if(!list.length){$("list").innerHTML=`<p class="empty">Nothing matches these filters.</p>`;return}
+ $("list").innerHTML=Object.keys(CATS).map(c=>{const g=list.filter(i=>i.c===c).sort((a,b)=>a.ch-b.ch);if(!g.length)return"";
+  return `<div class="cat">${CATS[c][0]} (${g.filter(i=>done[i.id]).length}/${g.length})</div>`+g.map(i=>`
+  <div class="item${done[i.id]?" done":""}"><input type="checkbox" id="${i.id}" ${done[i.id]?"checked":""}>
+  <label for="${i.id}"><div class="t">${esc(i.t)}</div><div class="d">${esc(i.d)}</div>
+  <div class="tags"><span class="tag ${i.c}">${AGE[i.a]}</span>${i.ch?`<span class="tag">Chapter ${i.ch}</span>`:""}${R?"":`<span class="tag">${esc(REG[i.r].n)}</span>`}${/unconfirmed|as in original/i.test(i.t)?`<span class="tag warn">not confirmed in remake</span>`:""}</div></label></div>`).join("")}).join("");
+ $("list").querySelectorAll("input[type=checkbox]").forEach(cb=>cb.addEventListener("change",()=>{if(cb.checked)done[cb.id]=1;else delete done[cb.id];save();render()}));
+}
+drawMap();render();
+const nj=$("nojs");if(nj)nj.style.display="none";
+}
+</script>
+
+
+</body></html>
