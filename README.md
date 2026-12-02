@@ -4,6 +4,7 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 
 | Game | Map | Walkthrough |
 |---|---|---|
+| Batman: Arkham Knight (all DLC) | [`arkham-knight/`](arkham-knight/) | [`arkham-knight/Batman_Arkham_Knight_Walkthrough.pdf`](arkham-knight/Batman_Arkham_Knight_Walkthrough.pdf) |
 | Battlefield 6 (campaign) | [`bf6/`](bf6/) | [`bf6/BF6_Campaign_Walkthrough.pdf`](bf6/BF6_Campaign_Walkthrough.pdf) |
 | Cyberpunk 2077 + Phantom Liberty | [`cyberpunk/`](cyberpunk/) | [`cyberpunk/Cyberpunk2077_Walkthrough.pdf`](cyberpunk/Cyberpunk2077_Walkthrough.pdf) |
 | Fallout 4 (Anniversary Edition) | [`fallout4/`](fallout4/) | [`fallout4/Fallout4_AE_Walkthrough.pdf`](fallout4/Fallout4_AE_Walkthrough.pdf) |
