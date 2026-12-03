@@ -10,7 +10,7 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 | Fallout 4 (Anniversary Edition) | [`fallout4/`](fallout4/) | [`fallout4/Fallout4_AE_Walkthrough.pdf`](fallout4/Fallout4_AE_Walkthrough.pdf) |
 | Genshin Impact (7.2, Vol. 1 Mondstadt & Liyue, Vol. 2 Inazuma & Sumeru, Vol. 3 Fontaine & Natlan, Vol. 4 Nod-Krai & Snezhnaya) | [`genshin/`](genshin/) | [`Vol. 1`](genshin/Genshin_Vol1_Walkthrough.pdf) · [`Vol. 2`](genshin/Genshin_Vol2_Walkthrough.pdf) · [`Vol. 3`](genshin/Genshin_Vol3_Walkthrough.pdf) · [`Vol. 4`](genshin/Genshin_Vol4_Walkthrough.pdf) |
 | Metal Gear Solid 4 (Master Collection Vol. 2) | [`mgs4/`](mgs4/) | [`mgs4/MGS4_Walkthrough.pdf`](mgs4/MGS4_Walkthrough.pdf) |
-| Red Dead Redemption 2 (PC, Vol. 1 Chapters 1–2) | [`rdr2/`](rdr2/) | [`Vol. 1`](rdr2/RDR2-Walkthrough-Vol1.pdf) |
+| Red Dead Redemption 2 (PC, Vol. 1 Chapters 1–2, Vol. 2 Chapters 3–4) | [`rdr2/`](rdr2/) | [`Vol. 1`](rdr2/RDR2-Walkthrough-Vol1.pdf) · [`Vol. 2`](rdr2/RDR2-Walkthrough-Vol2.pdf) |
 | Resident Evil 2 (2019 remake) | [`re2/`](re2/) | [`re2/RE2_Walkthrough.pdf`](re2/RE2_Walkthrough.pdf) |
 | Zelda: Link's Awakening (Switch remake) | [`linksawakening/`](linksawakening/) | [`linksawakening/Links_Awakening_Walkthrough.pdf`](linksawakening/Links_Awakening_Walkthrough.pdf) |
 | Zelda: Ocarina of Time (Switch 2) | [`oot/`](oot/) | [`oot/OoT_Walkthrough.pdf`](oot/OoT_Walkthrough.pdf) |
