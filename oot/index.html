@@ -654,17 +654,19 @@ function art(){
 const FULL={x:0,y:0,w:2000,h:1500};
 let view={...FULL};
 const svg=$("map");
-function setView(v){v.w=Math.max(220,Math.min(2600,v.w));v.h=v.w*.75;v.x=Math.max(-400,Math.min(2400-v.w,v.x));v.y=Math.max(-300,Math.min(1800-v.h,v.y));view=v;svg.setAttribute("viewBox",`${v.x} ${v.y} ${v.w} ${v.h}`);overlay()}
+function setView(v){v.w=Math.max(220,Math.min(2600,v.w));v.h=v.w*.75;v.x=Math.max(-400,Math.min(2400-v.w,v.x));v.y=Math.max(-300,Math.min(1800-v.h,v.y));view=v;svg.setAttribute("viewBox",`${v.x} ${v.y} ${v.w} ${v.h}`);drawSoon()}
+let ovRaf=0,ovIdle=0,pinOff={};function drawSoon(){if(!ovRaf)ovRaf=requestAnimationFrame(()=>{ovRaf=0;overlay(true)});clearTimeout(ovIdle);ovIdle=setTimeout(()=>overlay(),140)}
+function wheelF(e){const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);return Math.min(2,Math.max(.5,Math.exp(-d*(e.ctrlKey?.01:.002))))}
 const zoom=()=>2000/view.w;
 function pxPerUnit(){const b=svg.getBoundingClientRect();return Math.min(b.width/view.w,b.height/view.h)}
 function toWorld(cx,cy){const b=svg.getBoundingClientRect(),k=pxPerUnit(),ox=(b.width-view.w*k)/2,oy=(b.height-view.h*k)/2;return[view.x+(cx-b.left-ox)/k,view.y+(cy-b.top-oy)/k]}
-function zoomAt(f,cx,cy){const b=svg.getBoundingClientRect();const[mx,my]=cx==null?[view.x+view.w/2,view.y+view.h/2]:toWorld(cx,cy);const nw=Math.max(220,Math.min(2600,view.w/f)),k=nw/view.w;setView({x:mx-(mx-view.x)*k,y:my-(my-view.y)*k,w:nw,h:nw*.75})}
+function zoomAt(f,cx,cy){cancelAnimationFrame(anim);const b=svg.getBoundingClientRect();const[mx,my]=cx==null?[view.x+view.w/2,view.y+view.h/2]:toWorld(cx,cy);const nw=Math.max(220,Math.min(2600,view.w/f)),k=nw/view.w;setView({x:mx-(mx-view.x)*k,y:my-(my-view.y)*k,w:nw,h:nw*.75})}
 let anim=null;
 function flyTo(x,y,w){cancelAnimationFrame(anim);const a={...view},b={x:x-w/2,y:y-w*.375,w:w,h:w*.75},t0=performance.now(),D=matchMedia("(prefers-reduced-motion: reduce)").matches?0:420;
  const step=t=>{const p=D?1:Math.min(1,(t-t0)/D),e=p<.5?2*p*p:1-(-2*p+2)**2/2;setView({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:a.w+(b.w-a.w)*e,h:0});if(p<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
-svg.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
+svg.addEventListener("wheel",e=>{e.preventDefault();zoomAt(wheelF(e),e.clientX,e.clientY)},{passive:false});
 const ptr=new Map();let last=null,moved=0;
-svg.addEventListener("pointerdown",e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;svg.classList.add("drag")});
+svg.addEventListener("pointerdown",e=>{cancelAnimationFrame(anim);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;svg.classList.add("drag")});
 svg.addEventListener("pointermove",e=>{if(!ptr.has(e.pointerId))return;const p0=ptr.get(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
  if(ptr.size===1){const k=pxPerUnit(),dx=e.clientX-p0[0],dy=e.clientY-p0[1];moved+=Math.abs(dx)+Math.abs(dy);if(moved>6&&!svg.hasPointerCapture(e.pointerId))svg.setPointerCapture(e.pointerId);setView({x:view.x-dx/k,y:view.y-dy/k,w:view.w,h:view.h})}
  else if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(last)zoomAt(d/last,(a[0]+b[0])/2,(a[1]+b[1])/2);last=d;moved+=10}});
@@ -673,7 +675,7 @@ svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);sv
 $("zin").onclick=()=>zoomAt(1.5);$("zout").onclick=()=>zoomAt(1/1.5);$("zfit").onclick=()=>{st.region="all";$("region").value="all";flyTo(1000,750,2000);render()};
 
 /* ---------- overlay: region badges or pins ---------- */
-function overlay(){if(!svg.clientWidth)return;
+function overlay(fast){if(!fast)clearTimeout(ovIdle);if(!svg.clientWidth)return;
  const z=zoom(),k=pxPerUnit(),u=1/k;let h="";
  const vis=IT.filter(i=>pass(i,true));
  if(z<1.6){
@@ -683,14 +685,15 @@ function overlay(){if(!svg.clientWidth)return;
    <text font-size="${15*u}" y="${32*u}" text-anchor="middle" stroke-width="${5*u}">${esc(n)}</text></g>`});
   $("mapnote").textContent="Tap a region to zoom in · badge = items left with your filters · green ✓ = cleared";
  }else{
-  const ps=vis.filter(i=>st.region==="all"||reg(i)===st.region).map(i=>{const w=(lab(i).length*7.2+12)*u,hh=18*u;return{i,x:i.x,y:i.y,w,h:hh}});
-  for(let it=0;it<90;it++){let mv=false;for(let a=0;a<ps.length;a++)for(let b=a+1;b<ps.length;b++){const A=ps[a],B=ps[b],ox=(A.w+B.w)/2+2*u-Math.abs(A.x-B.x),oy=(A.h+B.h)/2+2*u-Math.abs(A.y-B.y);
+  const mg=80*u,ps=vis.filter(i=>(st.region==="all"||reg(i)===st.region)&&i.x>view.x-mg&&i.x<view.x+view.w+mg&&i.y>view.y-mg&&i.y<view.y+view.h+mg).map(i=>{const w=(lab(i).length*7.2+12)*u,hh=18*u,q=fast&&pinOff[i.id];return q?{i,x:i.x+q[0]*u,y:i.y+q[1]*u,w,h:hh}:{i,x:i.x,y:i.y,w,h:hh}});
+  if(!fast){pinOff={};for(let it=0;it<90;it++){let mv=false;for(let a=0;a<ps.length;a++)for(let b=a+1;b<ps.length;b++){const A=ps[a],B=ps[b],ox=(A.w+B.w)/2+2*u-Math.abs(A.x-B.x),oy=(A.h+B.h)/2+2*u-Math.abs(A.y-B.y);
    if(ox>0&&oy>0){mv=true;if(oy<ox){const d=(A.y<=B.y?-1:1)*(oy/2+.3*u);A.y+=d;B.y-=d}else{const d=(A.x<=B.x?-1:1)*(ox/2+.3*u);A.x+=d;B.x-=d}}}if(!mv)break}
+  ps.forEach(p=>pinOff[p.i.id]=[(p.x-p.i.x)/u,(p.y-p.i.y)/u])}
   ps.forEach(p=>{const i=p.i,c=CAT[i.k][2],dn=S.done[i.id];
    if(Math.hypot(p.x-i.x,p.y-i.y)>3*u)h+=`<line x1="${i.x}" y1="${i.y}" x2="${p.x}" y2="${p.y}" stroke="${c}" stroke-width="${1.2*u}" opacity=".7"/>`;
    h+=`<circle cx="${i.x}" cy="${i.y}" r="${2.6*u}" fill="${c}"/>`;
    h+=`<g class="pin${dn?" done":""}${st.sel===i.id?" sel":""}" data-id="${i.id}" transform="translate(${p.x-p.w/2},${p.y-p.h/2})"><rect width="${p.w}" height="${p.h}" rx="${5*u}" fill="${c}" stroke="#0c1510" stroke-width="${1.2*u}"/>${i.night?`<circle cx="${p.w-1*u}" cy="${1*u}" r="${3.4*u}" fill="#6f8fd8" stroke="#0c1510" stroke-width="${u}"/>`:""}<text x="${p.w/2}" y="${p.h/2+4.3*u}" font-size="${12.5*u}" text-anchor="middle">${dn?"✓":""}${esc(lab(i))}</text></g>`});
-  $("mapnote").textContent=`${ps.length} pins · tap a pin to find it in the list · blue dot = night only · pins are in the right area, spots approximate`;
+  $("mapnote").textContent=`${ps.length} pins in view · tap a pin to find it in the list · blue dot = night only · pins are in the right area, spots approximate`;
  }
  $("ov").innerHTML=h;
 }

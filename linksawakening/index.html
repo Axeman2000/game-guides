@@ -200,17 +200,23 @@ function mList(){
   $('list').innerHTML=h||'<p class="sub">No items match.</p>';
 }
 /* ---------- zoomable map ---------- */
+function wheelF(e){const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);return Math.min(2,Math.max(.5,Math.exp(-d*(e.ctrlKey?.01:.002))))}
 const svg=$('map'),ov=$('ov'),box=$('mapbox');
 const FULL={x:0,y:0,w:1600,h:900};let vb={...FULL};
-function setVB(v){vb=v;svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);overlay()}
-function clampVB(v){const w=Math.max(160,Math.min(1600,v.w)),h=w*900/1600;return{x:Math.max(-200,Math.min(1800-w,v.x)),y:Math.max(-150,Math.min(1050-h,v.y)),w,h}}
-function fly(t,ms=450){const a={...vb},b=clampVB(t),t0=performance.now();
-  const st=n=>{const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;setVB({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:a.w+(b.w-a.w)*e,h:a.h+(b.h-a.h)*e});if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
-function zoomAt(f,cx,cy){const w=vb.w/f,h=vb.h/f;setVB(clampVB({x:cx-(cx-vb.x)/f,y:cy-(cy-vb.y)/f,w,h}))}
+let ovRaf=0,ovIdle=0,pinOff={};
+function setVB(v){vb=v;svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);
+  if(!ovRaf)ovRaf=requestAnimationFrame(()=>{ovRaf=0;overlay(true)});clearTimeout(ovIdle);ovIdle=setTimeout(()=>overlay(),140)}
+const ZMIN=160,ZMAX=1600;
+function clampVB(v){const w=Math.max(ZMIN,Math.min(ZMAX,v.w)),h=w*900/1600;return{x:Math.max(-200,Math.min(1800-w,v.x)),y:Math.max(-150,Math.min(1050-h,v.y)),w,h}}
+let flyR=0;const stopFly=()=>{cancelAnimationFrame(flyR);flyR=0};
+function fly(t,ms=450){stopFly();const a={...vb},b=clampVB(t),t0=performance.now();
+  const st=n=>{const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;setVB({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:a.w+(b.w-a.w)*e,h:a.h+(b.h-a.h)*e});if(k<1)flyR=requestAnimationFrame(st);else flyR=0};flyR=requestAnimationFrame(st)}
+function zoomAt(f,cx,cy){stopFly();const w=Math.max(ZMIN,Math.min(ZMAX,vb.w/f));f=vb.w/w;if(Math.abs(f-1)<1e-6)return;const h=vb.h/f;setVB(clampVB({x:cx-(cx-vb.x)/f,y:cy-(cy-vb.y)/f,w,h}))}
 function toSvg(px,py){const r=svg.getBoundingClientRect(),s=Math.max(vb.w/r.width,vb.h/r.height),ox=(r.width*s-vb.w)/2,oy=(r.height*s-vb.h)/2;return{x:vb.x+px*s-ox,y:vb.y+py*s-oy,s}}
 function zoneBox(z){const its=MD.filter(o=>o.zone===z);let x0=Math.min(...its.map(o=>o.x)),x1=Math.max(...its.map(o=>o.x)),y0=Math.min(...its.map(o=>o.y)),y1=Math.max(...its.map(o=>o.y));
   let w=Math.max(360,(x1-x0)+180),h=w*900/1600;if((y1-y0)+120>h){h=(y1-y0)+120;w=h*1600/900}return{x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h}}
-function overlay(){
+function overlay(fast){
+  if(!fast){clearTimeout(ovIdle)}
   const r=svg.getBoundingClientRect();if(!r.width)return;
   const s=Math.max(vb.w/r.width,vb.h/r.height),zoom=1600/vb.w;let h='';
   if(zoom<1.6){
@@ -220,8 +226,10 @@ function overlay(){
       h+=`<g class="badge ${left.length?'':'done'}" data-zone="${z}" tabindex="0" role="button" aria-label="${esc(Z.n)}: ${left.length} left"><circle cx="${Z.x}" cy="${Z.y}" r="${R}"/>${miss?`<circle class="miss" cx="${Z.x+R*.75}" cy="${Z.y-R*.75}" r="${R*.3}"/>`:''}<text x="${Z.x}" y="${Z.y+R*.3}" text-anchor="middle" style="font-size:${R*.9}px">${left.length||'✓'}</text></g>`;
     }
   }else{
-    const pr=14*s,vis=MD.filter(o=>mMatch(o)),P=vis.map(o=>({o,x:o.x,y:o.y}));
-    for(let it=0;it<30;it++){let moved=false;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=pr*2.5;if(d<m){const k=(m-d)/2/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;moved=true}}if(!moved)break}
+    const pr=14*s,mg=pr*4,vis=MD.filter(o=>mMatch(o)&&o.x>vb.x-mg&&o.x<vb.x+vb.w+mg&&o.y>vb.y-mg&&o.y<vb.y+vb.h+mg);
+    const P=vis.map(o=>{const q=fast&&pinOff[o.id];return q?{o,x:o.x+q[0]*s,y:o.y+q[1]*s}:{o,x:o.x,y:o.y}});
+    if(!fast){pinOff={};for(let it=0;it<30;it++){let moved=false;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=pr*2.5;if(d<m){const k=(m-d)/2/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;moved=true}}if(!moved)break}
+    for(const p of P)pinOff[p.o.id]=[(p.x-p.o.x)/s,(p.y-p.o.y)/s]}
     for(const p of P){const o=p.o,d=S.done[o.id];
       h+=`<g class="pin ${d?'done':''} ${hl===o.id?'hl':''}" data-pin="${o.id}" tabindex="0" role="button" aria-label="${esc(o.label+' '+o.name)}"><circle class="c-${o.cat}" cx="${p.x}" cy="${p.y}" r="${pr*(o.label.length>3?1.3:1.15)}" stroke-width="${2*s}"/>${o.miss&&!d?`<circle cx="${p.x+pr}" cy="${p.y-pr}" r="${pr*.35}" fill="#ff6b5e"/>`:''}<text x="${p.x}" y="${p.y+pr*.38}" text-anchor="middle" style="font-size:${pr*(o.label.length>3?.82:.95)}px">${esc(o.label)}</text></g>`}
   }
@@ -231,15 +239,15 @@ function overlay(){
 // pointer: pan, pinch, tap (capture only after 6px so taps reach badges/pins)
 const pts=new Map();let drag=null,pinch=null;
 svg.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1)drag={x:e.clientX,y:e.clientY,vb:{...vb},moved:false,id:e.pointerId};
-  if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),vb:{...vb}};drag=null}});
+  stopFly();if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),vb:{...vb}};drag=null}});
 svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=svg.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;
-    vb=pinch.vb;const c=toSvg(mx,my);setVB(clampVB({w:pinch.vb.w*pinch.d/d,h:pinch.vb.h*pinch.d/d,x:c.x-(c.x-pinch.vb.x)*pinch.d/d,y:c.y-(c.y-pinch.vb.y)*pinch.d/d}));return}
+    vb=pinch.vb;const c=toSvg(mx,my),w=Math.max(ZMIN,Math.min(ZMAX,pinch.vb.w*pinch.d/d)),q=w/pinch.vb.w;setVB(clampVB({w,h:pinch.vb.h*q,x:c.x-(c.x-pinch.vb.x)*q,y:c.y-(c.y-pinch.vb.y)*q}));return}
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}}
     if(drag.moved){const r=svg.getBoundingClientRect(),s=Math.max(drag.vb.w/r.width,drag.vb.h/r.height);setVB(clampVB({...drag.vb,x:drag.vb.x-dx*s,y:drag.vb.y-dy*s}))}}});
-const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)setTimeout(()=>drag=null,0)};
+const up=e=>{pts.delete(e.pointerId);if(pts.size===1&&pinch){const [[id,p]]=[...pts];drag={x:p.x,y:p.y,vb:{...vb},moved:true,id}}if(pts.size<2)pinch=null;if(!pts.size)setTimeout(()=>drag=null,0)};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
-svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect(),c=toSvg(e.clientX-r.left,e.clientY-r.top);zoomAt(e.deltaY<0?1.2:1/1.2,c.x,c.y)},{passive:false});
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect(),c=toSvg(e.clientX-r.left,e.clientY-r.top);zoomAt(wheelF(e),c.x,c.y)},{passive:false});
 $('zin').onclick=()=>zoomAt(1.4,vb.x+vb.w/2,vb.y+vb.h/2);$('zout').onclick=()=>zoomAt(1/1.4,vb.x+vb.w/2,vb.y+vb.h/2);$('zfit').onclick=()=>{$('region').value='';fly(FULL)};
 $('region').innerHTML='<option value="">Whole island</option>'+Object.entries(ZONES).map(([k,z])=>`<option value="${k}">${esc(z.n)}</option>`).join('');
 $('region').onchange=e=>{const z=e.target.value;fly(z?zoneBox(z):FULL)};

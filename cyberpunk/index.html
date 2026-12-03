@@ -241,16 +241,17 @@ function bounds(k){
 }
 function clampV(v){const minW=150;if(v.w<minW){const s=minW/v.w;v.x-=(v.w*s-v.w)/2;v.y-=(v.h*s-v.h)/2;v.w*=s;v.h*=s}
  if(v.w>1200){v={...FULL}}v.x=Math.max(-100,Math.min(1300-v.w,v.x));v.y=Math.max(-100,Math.min(1552-v.h,v.y));return v}
-function applyV(){svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);overlay()}
+let ovRaf=0;function applyV(){svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(!ovRaf)ovRaf=requestAnimationFrame(()=>{ovRaf=0;overlay()})}
+function wheelF(e){const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);return Math.min(2,Math.max(.5,Math.exp(-d*(e.ctrlKey?.01:.002))))}
 let flyRaf=0;
 function fly(t){t=clampV(t);cancelAnimationFrame(flyRaf);if(reduce){vb=t;applyV();return}
  const s={...vb},t0=performance.now(),D=380;
  const step=n=>{let p=Math.min(1,(n-t0)/D);p=1-(1-p)**3;vb={x:s.x+(t.x-s.x)*p,y:s.y+(t.y-s.y)*p,w:s.w+(t.w-s.w)*p,h:s.h+(t.h-s.h)*p};applyV();if(p<1)flyRaf=requestAnimationFrame(step)};flyRaf=requestAnimationFrame(step)}
-function zoomAt(f,cx,cy){const nw=Math.max(150,Math.min(1200,vb.w/f)),nh=nw*1452/1200;vb=clampV({x:cx-(cx-vb.x)*nw/vb.w,y:cy-(cy-vb.y)*nh/vb.h,w:nw,h:nh});applyV()}
+function zoomAt(f,cx,cy){cancelAnimationFrame(flyRaf);const nw=Math.max(150,Math.min(1200,vb.w/f)),nh=nw*1452/1200;vb=clampV({x:cx-(cx-vb.x)*nw/vb.w,y:cy-(cy-vb.y)*nh/vb.h,w:nw,h:nh});applyV()}
 function svgPt(e){const r=svg.getBoundingClientRect();return{x:vb.x+(e.clientX-r.left)/r.width*vb.w,y:vb.y+(e.clientY-r.top)/r.height*vb.h}}
-svg.addEventListener('wheel',e=>{e.preventDefault();const p=svgPt(e);zoomAt(Math.pow(1.0018,-e.deltaY),p.x,p.y)},{passive:false});
+svg.addEventListener('wheel',e=>{e.preventDefault();const p=svgPt(e);zoomAt(wheelF(e),p.x,p.y)},{passive:false});
 const ptrs=new Map();let dragging=false,moved=false,pinch0=null,start=null;
-svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;start={x:e.clientX,y:e.clientY,vb:{...vb}};if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),vb:{...vb},mid:svgPt({clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2})}}});
+svg.addEventListener('pointerdown',e=>{cancelAnimationFrame(flyRaf);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;start={x:e.clientX,y:e.clientY,vb:{...vb}};if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),vb:{...vb},mid:svgPt({clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2})}}});
 svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptrs.size===2&&pinch0){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const f=d/pinch0.d;const nw=Math.max(150,Math.min(1200,pinch0.vb.w/f)),nh=nw*1452/1200;const m=pinch0.mid;vb=clampV({x:m.x-(m.x-pinch0.vb.x)*nw/pinch0.vb.w,y:m.y-(m.y-pinch0.vb.y)*nh/pinch0.vb.h,w:nw,h:nh});moved=true;applyV();return}
  const dx=e.clientX-start.x,dy=e.clientY-start.y;

@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chip{padding:6px 12px;min-height:36px;font-size:14px}.chip[aria-pressed=true]{border-color:var(--gold);color:var(--gold2);background:#22306a}
 main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;padding:8px max(4vw,14px) 30px}
 .mapcol{align-self:start;position:sticky;top:10px}.mapbox{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 50%,#132457,#0a1230 75%);aspect-ratio:1800/1840}
-.mapbox canvas,.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.mapbox canvas,.mapbox svg{position:absolute;inset:0;width:100%;height:100%}#map{transform-origin:0 0}
 .wp{cursor:pointer}.wp:focus{outline:none}.wp:focus circle.ring{stroke:#fff;stroke-width:3}
 .lbl{font-family:"Source Sans 3",sans-serif;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:#0b1330;stroke-width:4px;stroke-linejoin:round}
 .rname{font-family:Cardo,serif;font-weight:700;font-style:italic;fill:rgba(240,216,152,.28);letter-spacing:1px}
@@ -296,11 +296,19 @@ function fly(target,cb){const a={...view},b=clampV({...target});cancelAnimationF
   if(reduce){view=b;drawMap();cb&&cb();return}
   const t0=performance.now(),D=420;
   const step=now=>{const k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-    view={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:a.w+(b.w-a.w)*e,h:a.h+(b.h-a.h)*e};drawMap();
-    if(k<1)anim=requestAnimationFrame(step);else{cb&&cb()}};anim=requestAnimationFrame(step);}
-function zoomAt(f,cx,cy){const v=view;const nw=v.w/f,nh=v.h/f;view=clampV({x:cx-(cx-v.x)/f,y:cy-(cy-v.y)/f,w:nw,h:nh});drawMap()}
+    view={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:a.w+(b.w-a.w)*e,h:a.h+(b.h-a.h)*e};
+    if(k<1){paint();anim=requestAnimationFrame(step)}else{clearTimeout(idleT);drawMap();cb&&cb()}};anim=requestAnimationFrame(step);}
+const clampW=w=>Math.max(WORLD[2]/14,Math.min(WORLD[2]/0.8,w));
+function zoomAt(f,cx,cy){cancelAnimationFrame(anim);const v=view,nw=clampW(v.w/f);f=v.w/nw;if(Math.abs(f-1)<1e-6)return;const nh=v.h/f;view=clampV({x:cx-(cx-v.x)/f,y:cy-(cy-v.y)/f,w:nw,h:nh});redraw()}
+function wheelF(e){const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);return Math.min(2,Math.max(.5,Math.exp(-d*(e.ctrlKey?.01:.002))))}
 function around(x,y,z){const {W,H}=box();const w=WORLD[2]/z;return {x:x-w/2,y:y-w*H/W/2,w,h:w*H/W}}
-let pend=0;const redraw=()=>{if(!pend)pend=requestAnimationFrame(()=>{pend=0;drawMap()})};
+// during a gesture or fly: move the map every frame, rebuild labels/pins at most every 120 ms, and once when it settles
+let pend=0,lastFull=0,idleT=0;
+let shownV=null;
+function paint(){const now=performance.now();if(!shownV||now-lastFull>500){lastFull=now;drawMap()}
+  else{const {W,H}=box();$("map").style.transform=`translate(${(shownV.x-view.x)*W/view.w}px,${(shownV.y-view.y)*H/view.h}px) scale(${shownV.w/view.w})`}
+  clearTimeout(idleT);idleT=setTimeout(()=>{lastFull=performance.now();drawMap()},130)}
+const redraw=()=>{if(!pend)pend=requestAnimationFrame(()=>{pend=0;paint()})};
 
 // ---------- pins: spread each zone's items on a spiral, then push apart in screen space
 function pinLayout(sc){
@@ -320,8 +328,9 @@ const pinTxt=i=>i[3]==="oculus"?(i[4].match(/#(\d+)/)||[,"·"])[1]:CATSYM[i[3]]|
 function drawMap(){
   if(!view)view=fit(VB[tab]);
   const {W}=box(), sc=W/view.w, z=zoomOf(view), narrow=W<520, px=v=>v/sc;
-  $("map").setAttribute("viewBox",[view.x,view.y,view.w,view.h].join(" "));
-  let s=`<defs><filter id="sh"><feGaussianBlur stdDeviation="6"/></filter></defs>`+LANDSVG;
+  $("map").setAttribute("viewBox",[view.x,view.y,view.w,view.h].join(" "));$("map").style.transform="";shownV={...view};
+  if(!$("dyn"))$("map").innerHTML=`<defs><filter id="sh"><feGaussianBlur stdDeviation="6"/></filter></defs>`+LANDSVG+`<g id="dyn"></g>`;
+  let s="";
   for(const [t,x,y] of RNAME) s+=`<text class="rname" x="${x}" y="${y}" text-anchor="middle" style="font-size:${Math.min(px(narrow?17:22),60)}px">${t}</text>`;
   const mode=z<1.6?"region":z<4.6?"zone":"pin";
   if(mode==="pin"){
@@ -362,7 +371,7 @@ function drawMap(){
       if(bs>0)continue;placed.push(best);
       s+=`<text class="lbl" x="${best.x}" y="${best.y+best.h*.3}" text-anchor="middle" style="font-size:${px(13)}px;stroke-width:${px(3.5)}px">${esc(best.t)}</text>`;}
   }
-  $("map").innerHTML=s;}
+  $("dyn").innerHTML=s;}
 
 // map clicks (delegated). A drag never counts as a tap.
 let dragged=false;
@@ -378,22 +387,22 @@ function act(g){
 // pan / pinch / wheel
 const ptrs=new Map();let start=null;
 const svg=$("map");
-const toWorld=(cx,cy)=>{const r=svg.getBoundingClientRect();return [view.x+(cx-r.left)/r.width*view.w,view.y+(cy-r.top)/r.height*view.h]};
-svg.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});dragged=false;start={v:{...view},x:e.clientX,y:e.clientY,d:null}});
+const toWorld=(cx,cy)=>{const r=$("mapbox").getBoundingClientRect();return [view.x+(cx-r.left)/r.width*view.w,view.y+(cy-r.top)/r.height*view.h]};
+svg.addEventListener("pointerdown",e=>{cancelAnimationFrame(anim);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});dragged=false;start={v:{...view},x:e.clientX,y:e.clientY,d:null}});
 svg.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  const r=svg.getBoundingClientRect();
+  const r=$("mapbox").getBoundingClientRect();
   if(ptrs.size===1){const dx=e.clientX-start.x,dy=e.clientY-start.y;
     if(!dragged&&Math.hypot(dx,dy)<6)return;
     if(!dragged){dragged=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}svg.classList.add("drag")}
     view=clampV({...start.v,x:start.v.x-dx/r.width*start.v.w,y:start.v.y-dy/r.height*start.v.h});redraw();}
   else if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;dragged=true;
     if(!start.d){start.d=d;start.v={...view};start.m=toWorld(mx,my);return}
-    const f=d/start.d,v=start.v,nw=v.w/f,nh=v.h/f,[wx,wy]=start.m;
+    const v=start.v,nw=clampW(v.w*start.d/d),nh=v.h*nw/v.w,[wx,wy]=start.m;
     view=clampV({x:wx-(mx-r.left)/r.width*nw,y:wy-(my-r.top)/r.height*nh,w:nw,h:nh});redraw();}});
 const up=e=>{ptrs.delete(e.pointerId);svg.classList.remove("drag");if(ptrs.size===1){const p=[...ptrs.values()][0];start={v:{...view},x:p.x,y:p.y,d:null}}
   if(!ptrs.size)setTimeout(()=>{dragged=false},0)};
 svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
-svg.addEventListener("wheel",e=>{e.preventDefault();const [wx,wy]=toWorld(e.clientX,e.clientY);zoomAt(Math.exp(-e.deltaY*(e.deltaMode?0.05:0.0016)),wx,wy)},{passive:false});
+svg.addEventListener("wheel",e=>{e.preventDefault();const [wx,wy]=toWorld(e.clientX,e.clientY);zoomAt(wheelF(e),wx,wy)},{passive:false});
 $("zin").onclick=()=>zoomAt(1.6,view.x+view.w/2,view.y+view.h/2);
 $("zout").onclick=()=>zoomAt(1/1.6,view.x+view.w/2,view.y+view.h/2);
 $("zfit").onclick=()=>fly(fit(VB[tab]));
