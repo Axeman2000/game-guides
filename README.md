@@ -13,6 +13,7 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 | Metal Gear Solid 4 (Master Collection Vol. 2) | [`mgs4/`](mgs4/) | [`mgs4/MGS4_Walkthrough.pdf`](mgs4/MGS4_Walkthrough.pdf) |
 | Red Dead Redemption 2 (PC, Vol. 1 Chapters 1–2, Vol. 2 Chapters 3–4, Vol. 3 Chapters 5–6, Vol. 4 Epilogue & 100%) | [`rdr2/`](rdr2/) | [`Vol. 1`](rdr2/RDR2-Walkthrough-Vol1.pdf) · [`Vol. 2`](rdr2/RDR2-Walkthrough-Vol2.pdf) · [`Vol. 3`](rdr2/RDR2-Walkthrough-Vol3.pdf) · [`Vol. 4`](rdr2/RDR2-Walkthrough-Vol4.pdf) |
 | Resident Evil 2 (2019 remake) | [`re2/`](re2/) | [`re2/RE2_Walkthrough.pdf`](re2/RE2_Walkthrough.pdf) |
+| Resident Evil 3 (2020 remake) | [`re3/`](re3/) | [`re3/Resident-Evil-3-Walkthrough.pdf`](re3/Resident-Evil-3-Walkthrough.pdf) |
 | Resident Evil 4 (2023 remake, Gold Edition incl. Separate Ways) | [`re4/`](re4/) | [`re4/RE4-Remake-Walkthrough.pdf`](re4/RE4-Remake-Walkthrough.pdf) |
 | Resident Evil HD Remaster (PC, Jill & Chris) | [`rehd/`](rehd/) | [`rehd/RE-HD-Remaster-Walkthrough.pdf`](rehd/RE-HD-Remaster-Walkthrough.pdf) |
 | Zelda: Link's Awakening (Switch remake) | [`linksawakening/`](linksawakening/) | [`linksawakening/Links_Awakening_Walkthrough.pdf`](linksawakening/Links_Awakening_Walkthrough.pdf) |
