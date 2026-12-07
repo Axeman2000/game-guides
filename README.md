@@ -19,6 +19,7 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 | Zelda: Breath of the Wild (Switch 2 Edition + both DLC) | [`botw/`](botw/) | [`botw/BotW_Walkthrough.pdf`](botw/BotW_Walkthrough.pdf) |
 | Zelda: Link's Awakening (Switch remake) | [`linksawakening/`](linksawakening/) | [`linksawakening/Links_Awakening_Walkthrough.pdf`](linksawakening/Links_Awakening_Walkthrough.pdf) |
 | Zelda: Ocarina of Time (Switch 2) | [`oot/`](oot/) | [`oot/OoT_Walkthrough.pdf`](oot/OoT_Walkthrough.pdf) |
+| Zelda: Tears of the Kingdom (Switch 2 Edition) | [`totk/`](totk/) | [`totk/TotK_Walkthrough.pdf`](totk/TotK_Walkthrough.pdf) |
 
 ## Adding a new game
 
