@@ -17,7 +17,7 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 | Resident Evil 3 (2020 remake) | [`re3/`](re3/) | [`re3/Resident-Evil-3-Walkthrough.pdf`](re3/Resident-Evil-3-Walkthrough.pdf) |
 | Resident Evil 4 (2023 remake, Gold Edition incl. Separate Ways) | [`re4/`](re4/) | [`re4/RE4-Remake-Walkthrough.pdf`](re4/RE4-Remake-Walkthrough.pdf) |
 | Resident Evil HD Remaster (PC, Jill & Chris) | [`rehd/`](rehd/) | [`rehd/RE-HD-Remaster-Walkthrough.pdf`](rehd/RE-HD-Remaster-Walkthrough.pdf) |
-| World of Warcraft: Forever (client 1.60.1, Vol. 1 levels 1–20) | [`wow-forever/`](wow-forever/) | [`Vol. 1`](wow-forever/wow-forever-vol1.pdf) |
+| World of Warcraft: Forever (client 1.60.1, Vols. 1–2 levels 1–40) | [`wow-forever/`](wow-forever/) | [`Vol. 1`](wow-forever/wow-forever-vol1.pdf) · [`Vol. 2`](wow-forever/wow-forever-vol2.pdf) |
 | Zelda: Breath of the Wild (Switch 2 Edition + both DLC) | [`botw/`](botw/) | [`botw/BotW_Walkthrough.pdf`](botw/BotW_Walkthrough.pdf) |
 | Zelda: Link's Awakening (Switch remake) | [`linksawakening/`](linksawakening/) | [`linksawakening/Links_Awakening_Walkthrough.pdf`](linksawakening/Links_Awakening_Walkthrough.pdf) |
 | Zelda: Ocarina of Time (Switch 2) | [`oot/`](oot/) | [`oot/OoT_Walkthrough.pdf`](oot/OoT_Walkthrough.pdf) |
