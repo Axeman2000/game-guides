@@ -368,7 +368,9 @@ document.addEventListener('visibilitychange',()=>document.hidden?stopAnim():star
 ALLIDS.forEach(syncId);
 if(location.hash==='#walkthrough'){pane='map';showPane('walk',false)}
 setVB(D.views[0].slice());refresh();shownP=P;sizeCv();drawCodec(0);startAnim();
-const top0=()=>scrollTo(0,0);top0();
+/* Only when a link is opened: reloads and Back keep the reader's place. */
+const freshOpen=(performance.getEntriesByType('navigation')[0]||{type:'navigate'}).type==='navigate';
+const top0=()=>{if(freshOpen)scrollTo(0,0)};top0();
 addEventListener('load',()=>{top0();setTimeout(top0,0);requestAnimationFrame(()=>setTimeout(top0,30))});
 }
 </script>

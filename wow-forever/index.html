@@ -1961,7 +1961,9 @@ var vortex={set(v){v1.set(v);v2.set(v)},gust(){v1.gust();v2.gust()}};
 // ---------- boot ----------
 syncInputs();drawList();counts();
 showPane(location.hash==='#walkthrough'?'walkthrough':'map',true);
-const top0=()=>scrollTo(0,0);top0();
+/* Only when a link is opened: reloads and Back keep the reader's place. */
+const freshOpen=(performance.getEntriesByType('navigation')[0]||{type:'navigate'}).type==='navigate';
+const top0=()=>{if(freshOpen)scrollTo(0,0)};top0();
 addEventListener('load',()=>{top0();setTimeout(top0,0);requestAnimationFrame(()=>setTimeout(top0,30));rect=null;fitAspect();overlay()});
 }
 </script>

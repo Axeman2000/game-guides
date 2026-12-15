@@ -914,7 +914,9 @@ $("bkload").onclick=async()=>{try{const ids=await decode($("bkin").value);let n=
  catch(e){$("bkmsg").textContent=e.message||"Couldn't read that code."}};
 
 /* #map matches the svg's id, so the browser jumps to it after load: undo that once */
-if(location.hash==="#map"){const top=()=>{if(scrollY)scrollTo(0,0)};addEventListener("load",()=>{top();setTimeout(top,0);requestAnimationFrame(()=>setTimeout(top,30))})}
+/* Only when a link is opened: reloads and Back keep the reader's place. */
+const freshOpen=(performance.getEntriesByType('navigation')[0]||{type:'navigate'}).type==='navigate';
+if(freshOpen&&location.hash==="#map"){const top=()=>{if(scrollY)scrollTo(0,0)};addEventListener("load",()=>{top();setTimeout(top,0);requestAnimationFrame(()=>setTimeout(top,30))})}
 
 art();render();drawLogo(ph);sky.setAttribute("x","-1400");if(run)requestAnimationFrame(t=>{lastT=t;tick(t)});
 new ResizeObserver(()=>{RECT=null;overlay()}).observe(svg);

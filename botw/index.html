@@ -2223,7 +2223,9 @@ function showPane(p, keep) {
   if (!keep) scrollTo(0, scrollMem[p] || 0);
 }
 addEventListener('hashchange', () => showPane(location.hash.slice(1)));
-const fixScroll = () => { scrollTo(0, 0); setTimeout(() => scrollTo(0, 0), 0); requestAnimationFrame(() => setTimeout(() => scrollTo(0, 0), 30)); };
+/* Only when a link is opened: reloads and Back keep the reader's place. */
+const freshOpen=(performance.getEntriesByType('navigation')[0]||{type:'navigate'}).type==='navigate';
+const fixScroll = () => { if (!freshOpen) return; scrollTo(0, 0); setTimeout(() => scrollTo(0, 0), 0); requestAnimationFrame(() => setTimeout(() => scrollTo(0, 0), 30)); };
 addEventListener('load', fixScroll);
 
 /* ---------- walkthrough nav ---------- */

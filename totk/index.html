@@ -399,7 +399,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnim
 measure();drawStatic();vb=fitVB(FULL);setVB(vb);paintAll();startRing();
 if(reduce)setInterval(()=>{if(ringDirty){drawRing(ring,0,false);drawRing(logo,0,true)}},500);
 const h=location.hash.replace('#','');if(h==='walkthrough')showPane('walkthrough',true);
-addEventListener('load',()=>{scrollTo(0,0);setTimeout(()=>scrollTo(0,0),0);requestAnimationFrame(()=>setTimeout(()=>scrollTo(0,0),30));measure();setVB(vb)});
+/* Only when a link is opened: reloads and Back keep the reader's place. */
+const freshOpen=(performance.getEntriesByType('navigation')[0]||{type:'navigate'}).type==='navigate';
+addEventListener('load',()=>{if(freshOpen){scrollTo(0,0);setTimeout(()=>scrollTo(0,0),0);requestAnimationFrame(()=>setTimeout(()=>scrollTo(0,0),30))}measure();setVB(vb)});
 window.__totk={ITEMS,done:()=>done,vb:()=>vb,overlay};
 })();
 </script>

@@ -484,7 +484,9 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);
   if(h==='walkthrough'&&pane!=='wt')showPane('wt',true);else if(h==='map'&&pane!=='map')showPane('map',true);
   else if(ACTS.some(a=>a.id===h)&&h!==st.act){st.act=h;st.zone=null;if(pane!=='map')showPane('map',true);all()}});
 /* #map matches the svg's id, so the browser jumps to it after load: undo that once */
-if(location.hash==='#map'){const top=()=>{if(scrollY)scrollTo(0,0)};addEventListener('load',()=>{top();setTimeout(top,0);requestAnimationFrame(()=>setTimeout(top,30))})}
+/* Only when a link is opened: reloads and Back keep the reader's place. */
+const freshOpen=(performance.getEntriesByType('navigation')[0]||{type:'navigate'}).type==='navigate';
+if(freshOpen&&location.hash==='#map'){const top=()=>{if(scrollY)scrollTo(0,0)};addEventListener('load',()=>{top();setTimeout(top,0);requestAnimationFrame(()=>setTimeout(top,30))})}
 const nj=document.getElementById('nojs');if(nj)nj.style.display='none';
 all();
 showPane(location.hash.startsWith('#walkthrough')?'wt':'map',true);

@@ -895,10 +895,12 @@ function startSpool(){cancelAnimationFrame(spR);if(RM||document.hidden){spoolDra
 document.addEventListener('visibilitychange',startSpool);
 /* ---------- boot ---------- */
 syncChips();counts();renderList();renderWT();
-try{history.scrollRestoration='manual'}catch(e){}
+/* Only when a link is opened: reloads and Back keep the reader's place. */
+const freshOpen=(performance.getEntriesByType('navigation')[0]||{type:'navigate'}).type==='navigate';
+try{history.scrollRestoration='auto'}catch(e){}
 const startP=location.hash==='#walkthrough'?'walkthrough':'map';showPane(startP,false);
-if(startP==='map'){resetFit(false);overlay(false);scrollTo(0,0)}
-addEventListener('load',()=>{if(location.hash==='#map')scrollTo(0,0);BR=null;resetFit(!!FIT);overlay(false)});
+if(startP==='map'){resetFit(false);overlay(false);if(freshOpen)scrollTo(0,0)}
+addEventListener('load',()=>{if(freshOpen&&location.hash==='#map')scrollTo(0,0);BR=null;resetFit(!!FIT);overlay(false)});
 startSpool();
 window.__T={get vb(){return vb},get FIT(){return FIT},S,overlay,fly};
 }
