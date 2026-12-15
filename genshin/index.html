@@ -551,6 +551,10 @@ function frame(now){const t=still?0:(now-t0)/1000*0.05;if(pane==="map")wheel(cx,
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!still){cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}});
 if(location.hash==="#walkthrough"){showPane("walk",true)}else{render()}
 size();requestAnimationFrame(frame);
+/* #map matches the svg's id, so the browser jumps down to it when a link is opened: undo that. Reloads keep the reader's place. */
+addEventListener('load',()=>{const n=performance.getEntriesByType('navigation')[0];
+  if(location.hash!=='#map'||(n&&n.type!=='navigate'))return;
+  const top=()=>{if(scrollY)scrollTo(0,0)};top();setTimeout(top,0);requestAnimationFrame(()=>setTimeout(top,30))});
 }
 </script>
 </body>

@@ -390,6 +390,10 @@ const ro=new ResizeObserver(()=>overlay());ro.observe(svg);
 
 renderList();refresh();
 if(location.hash==='#walkthrough'){pane='map';showPane('walk',false)}else{applyV();fxStart()}
+/* #map matches the svg's id, so the browser jumps down to it when a link is opened: undo that. Reloads keep the reader's place. */
+addEventListener('load',()=>{const n=performance.getEntriesByType('navigation')[0];
+  if(location.hash!=='#map'||(n&&n.type!=='navigate'))return;
+  const top=()=>{if(scrollY)scrollTo(0,0)};top();setTimeout(top,0);requestAnimationFrame(()=>setTimeout(top,30))});
 }
 </script>
 </body>

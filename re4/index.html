@@ -388,7 +388,10 @@ const ro=new ResizeObserver(()=>{const c={x:vb.x+vb.w/2,y:vb.y+vb.h/2},wasFit=vb
 growTarget();grow=target;cacheRect();drawAll(true);drawWalk();applyHide();
 $('#paneWalk').style.display='none';
 const h0=location.hash.slice(1);if(h0=='walkthrough')showPane('walkthrough');
-addEventListener('load',()=>{if(location.hash=='#map')scrollTo(0,0)});
+/* #map matches the svg's id, so the browser jumps down to it when a link is opened: undo that. Reloads keep the reader's place. */
+addEventListener('load',()=>{const n=performance.getEntriesByType('navigation')[0];
+  if(location.hash!=='#map'||(n&&n.type!=='navigate'))return;
+  const top=()=>{if(scrollY)scrollTo(0,0)};top();setTimeout(top,0);requestAnimationFrame(()=>setTimeout(top,30))});
 startAnim();
 }
 </script>

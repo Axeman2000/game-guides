@@ -339,6 +339,10 @@ function frame(t){
 }
 let raf=0;const loop=t=>{frame(t);raf=requestAnimationFrame(loop)};
 if(reduce){frame(0)}else{raf=requestAnimationFrame(loop);document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else raf=requestAnimationFrame(loop)})}
+/* #map matches the svg's id, so the browser jumps down to it when a link is opened: undo that. Reloads keep the reader's place. */
+addEventListener('load',()=>{const n=performance.getEntriesByType('navigation')[0];
+  if(location.hash!=='#map'||(n&&n.type!=='navigate'))return;
+  const top=()=>{if(scrollY)scrollTo(0,0)};top();setTimeout(top,0);requestAnimationFrame(()=>setTimeout(top,30))});
 }
 </script>
 </body>
