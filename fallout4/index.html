@@ -168,7 +168,7 @@ footer a{color:var(--ph)}
     <div class="note">An original map painted for this guide. Coasts, roads and places are approximate, and the number is how many items are left there. Red dot = a last-chance item is left; filled = cleared.</div>
   </section>
   <section class="panel">
-    <div class="ptitle"><span id="ptitle">ALL ZONES</span><span><button id="allz" type="button">All zones</button> <button id="reset" type="button">Reset</button></span></div>
+    <div class="ptitle"><span id="ptitle">ALL ZONES</span><span><button id="allz" type="button">All zones</button> <button id="mBk" type="button">Back up</button> <button id="reset" type="button">Reset</button></span></div>
     <div class="confirm" id="confirm"><span>Clear every tick on this device?</span><button class="y" id="yes" type="button">Yes, reset</button><button class="n" id="no" type="button">Keep</button></div>
     <div class="ctrls">
       <input type="search" id="q" placeholder="Search everything (name or place)…" aria-label="Search">
@@ -500,6 +500,14 @@ addEventListener('load',()=>{const n=performance.getEntriesByType('navigation')[
   if(location.hash!=='#map'||(n&&n.type!=='navigate'))return;
   const top=()=>{if(scrollY)scrollTo(0,0)};top();setTimeout(top,0);requestAnimationFrame(()=>setTimeout(top,30))});
 }
+</script>
+<script>
+/* Back up and Reset sit in both views. An inline panel moves to the view that asked for it. */
+(()=>{const $=s=>document.querySelector(s);for(const [from,to,panel,on] of [["#mBk","#wbk"]]){
+ const b=$(from),t=$(to),p=panel&&$(panel),home=p&&[p.parentNode,p.nextSibling];
+ const shut=()=>{if(p.classList.contains(on))p.classList.remove(on)};
+ if(p)t.addEventListener("click",e=>{if(e.isTrusted&&p.parentNode!==home[0]){shut();home[0].insertBefore(p,home[1])}},true);
+ b.addEventListener("click",()=>{if(p&&p.previousElementSibling!==b.parentNode){shut();b.parentNode.after(p)}t.click();if(p&&p.classList.contains(on))p.scrollIntoView({block:"nearest"})})}})();
 </script>
 </body>
 </html>

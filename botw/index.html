@@ -35,6 +35,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,12px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>/* with scripts on, keep the long read-only copy out of the first paint; the page shows what's needed once it starts */
+if(location.hash!=='#walkthrough'){document.documentElement.classList.add('boot');addEventListener('DOMContentLoaded',()=>document.documentElement.classList.remove('boot'))}</script>
+<style>.boot #list>li:nth-child(n+151),.boot #pane-wt{display:none!important}</style>
 </head>
 <body>
 <style>
@@ -1301,7 +1304,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ck.flash{background:#2b3a1c}
 .box{background:var(--card);border-left:3px solid var(--grey);border-radius:6px;padding:9px 12px;margin:10px 0}
 .box.red{border-color:var(--ember)}.box.gold,.box.boss{border-color:var(--gold)}.box.green{border-color:var(--green)}
-.box .tag{font-size:12px;color:var(--gold)}.box.red .tag{color:var(--ember)}.box.green .tag{color:var(--green)}.box.grey .tag{color:var(--grey)}
+.box .tag{font-size:12px;color:var(--gold)}.box.red .tag{color:#f2896d}.box.green .tag{color:var(--green)}.box.grey .tag{color:var(--grey)}
 .box .bt{font-family:Cinzel,serif;color:var(--cream)}
 .kg{background:var(--card);border-left:3px solid var(--green);border-radius:6px;padding:8px 12px;margin:8px 0}
 .kg span{color:var(--dim);font-size:14px}

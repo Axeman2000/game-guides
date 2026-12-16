@@ -98,7 +98,7 @@ ul.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;g
 .how{color:#c9d3d9;font-size:15px;margin-top:2px}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}
 .tag{font-size:12.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
-.tag.m{border-color:var(--red);color:var(--red)}
+.tag.m{border-color:var(--red);color:#f48087}
 .tag.L{border-color:var(--leon);color:#8fb2ec}.tag.C{border-color:var(--claire);color:#ef8a90}.tag.B{border-color:var(--b);color:#c6a6ee}
 .lnk{background:none;border:0;color:var(--amber);cursor:pointer;font-size:14px;padding:6px 4px;min-height:32px;font-weight:600}
 .empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
@@ -119,7 +119,7 @@ ul.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;g
 .wpart small{display:block;font:500 15px "IBM Plex Sans Condensed",sans-serif;color:var(--mut)}
 .whead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-top:2px solid var(--acc,var(--amber));background:var(--card);border-radius:10px 10px 0 0;padding:8px 12px;margin-top:22px;scroll-margin-top:80px}
 .whead h3{margin:0;font:400 24px/1.15 Anton,sans-serif}
-.whead h3 small{display:block;font:600 12.5px "IBM Plex Sans Condensed",sans-serif;color:var(--acc,var(--amber));letter-spacing:.3px}
+.whead h3 small{display:block;font:600 12.5px "IBM Plex Sans Condensed",sans-serif;color:var(--acc,var(--amber));color:color-mix(in srgb,var(--acc,var(--amber)) 68%,#fff);letter-spacing:.3px}
 .whead i{font-style:normal;color:var(--mut);font-size:13.5px;white-space:nowrap}
 #wbody h4{font:400 19px Anton,sans-serif;color:var(--amber);margin:16px 0 4px}
 #wbody p{margin:10px 0;color:#d4dce1}
@@ -131,7 +131,7 @@ ul.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;g
 .card b{display:block;color:var(--k);font-size:14px;letter-spacing:.3px;margin-bottom:4px}
 .card b span{background:var(--k);color:#0a1016;border-radius:4px;padding:0 6px;margin-right:8px;font-size:12px}
 .card div{margin:3px 0;color:#d4dce1}
-.k-red{--k:#e0484f}.k-gold{--k:#e8913a}.k-green{--k:#4fb27a}.k-grey{--k:#8a97a1}
+.k-red{--k:#f0666d}.k-gold{--k:#e8913a}.k-green{--k:#4fb27a}.k-grey{--k:#8a97a1}
 .hideticked .chk.got{display:none}
 footer{margin-top:28px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);padding-top:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;gap:8px;flex-direction:column}
@@ -171,6 +171,7 @@ footer{margin-top:28px;color:var(--mut);font-size:13.5px;border-top:1px solid va
   <section aria-label="Checklist">
     <div class="tools">
       <input type="search" id="q" placeholder="Search: raccoon, pouch, CAP, Lovers Relief, file…" aria-label="Search items">
+      <div class="row" id="mBar"><button class="chipbtn" id="mBk">Back up progress</button></div>
       <div class="row" id="runs"></div>
       <div class="row" id="cats"></div>
       <div class="row" id="shows"></div>
@@ -387,6 +388,14 @@ $('#hide').setAttribute('aria-pressed',st.hide);$('#wbody').classList.toggle('hi
 setVB({x:-20,y:-20,w:DATA.W+40,h:DATA.H+40});sizeHelix();
 if(location.hash==='#walkthrough'){pane='map';showPane('walkthrough')}
 }
+</script>
+<script>
+/* Back up and Reset sit in both views. An inline panel moves to the view that asked for it. */
+(()=>{const $=s=>document.querySelector(s);for(const [from,to,panel,on] of [["#mBk","#bk","#bkp","on"]]){
+ const b=$(from),t=$(to),p=panel&&$(panel),home=p&&[p.parentNode,p.nextSibling];
+ const shut=()=>{if(p.classList.contains(on))p.classList.remove(on)};
+ if(p)t.addEventListener("click",e=>{if(e.isTrusted&&p.parentNode!==home[0]){shut();home[0].insertBefore(p,home[1])}},true);
+ b.addEventListener("click",()=>{if(p&&p.previousElementSibling!==b.parentNode){shut();b.parentNode.after(p)}t.click();if(p&&p.classList.contains(on))p.scrollIntoView({block:"nearest"})})}})();
 </script>
 </body>
 </html>

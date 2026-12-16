@@ -200,7 +200,7 @@ body.hide-done #pane-wt .it.done{display:none}
     </div>
     <div class="tools" id="cats"><button class="chip" aria-pressed="true" data-c="T"><span class="dot" style="background:var(--cT)"></span>Trophies</button><button class="chip" aria-pressed="true" data-c="R"><span class="dot" style="background:var(--cR)"></span>Riddles</button><button class="chip" aria-pressed="true" data-c="B"><span class="dot" style="background:var(--cB)"></span>Bomb rioters</button><button class="chip" aria-pressed="true" data-c="K"><span class="dot" style="background:var(--cK)"></span>Breakables</button></div>
     <div class="tools" id="filt"><button class="chip" aria-pressed="true" data-f="all">Everything</button><button class="chip" aria-pressed="false" data-f="todo">Still to find</button><button class="chip" aria-pressed="false" data-f="done">Found</button><button class="chip" aria-pressed="false" data-f="lock">Locked / timed only</button></div>
-    <div class="zonebar"><span id="scope">Bleake · 66 shown</span><span><button id="clearz" hidden>Show whole area</button><button id="reset">Reset progress</button></span></div>
+    <div class="zonebar"><span id="scope">Bleake · 66 shown</span><span style="display:flex;flex-wrap:wrap;gap:0 14px;justify-content:flex-end"><button id="clearz" hidden>Show whole area</button><button id="mBk">Back up progress</button><button id="reset">Reset progress</button></span></div>
     <div id="list"><div class="zone"><h3>North Crane<span>3 left</span></h3>
    <label class="it " style="--c:var(--cT)" id="it-bl-T01"><input type="checkbox" data-id="bl-T01" aria-label="Trophy 01">
    <span class="nm"><small>Trophy 01</small>Crane in the bay north of Bleake</span><span class="hw">North tip of the big crane standing in the water.</span><span class="lk"><button type="button" class="lnk" data-show="bl-T01">Show on map ›</button><button type="button" class="lnk" data-wt="bl-T01">In walkthrough ›</button></span></label>
@@ -735,6 +735,14 @@ addEventListener('load',()=>{const n=performance.getEntriesByType('navigation')[
   if(location.hash!=='#map'||(n&&n.type!=='navigate'))return;
   const top=()=>{if(scrollY)scrollTo(0,0)};top();setTimeout(top,0);requestAnimationFrame(()=>setTimeout(top,30))});
 }
+</script>
+<script>
+/* Back up and Reset sit in both views. An inline panel moves to the view that asked for it. */
+(()=>{const $=s=>document.querySelector(s);for(const [from,to,panel,on] of [["#mBk","#bk"]]){
+ const b=$(from),t=$(to),p=panel&&$(panel),home=p&&[p.parentNode,p.nextSibling];
+ const shut=()=>{if(p.classList.contains(on))p.classList.remove(on)};
+ if(p)t.addEventListener("click",e=>{if(e.isTrusted&&p.parentNode!==home[0]){shut();home[0].insertBefore(p,home[1])}},true);
+ b.addEventListener("click",()=>{if(p&&p.previousElementSibling!==b.parentNode){shut();b.parentNode.after(p)}t.click();if(p&&p.classList.contains(on))p.scrollIntoView({block:"nearest"})})}})();
 </script>
 </body>
 </html>

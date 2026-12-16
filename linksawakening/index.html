@@ -137,6 +137,7 @@ footer{color:var(--dim);font-size:13px;padding:0 max(4vw,14px) 30px;max-width:14
     <input id="q" type="search" placeholder="Search everything (e.g. hookshot, Dampé, tree)" aria-label="Search">
     <div class="seg" id="state"><button data-s="all" aria-pressed="true">All</button><button data-s="todo" aria-pressed="false">To find</button><button data-s="found" aria-pressed="false">Found</button><button data-s="miss" aria-pressed="false">Missable</button></div>
   </div>
+  <div class="tools"><button class="btn" id="mBk">Back up progress</button><button class="btn" id="mRs">Reset</button></div>
   <div class="chips" id="chips"></div>
   <div class="mapbox" id="mapbox">
     <canvas id="sea"></canvas>
@@ -477,6 +478,14 @@ addEventListener('load',()=>{const n=performance.getEntriesByType('navigation')[
   if(location.hash!=='#map'||(n&&n.type!=='navigate'))return;
   const top=()=>{if(scrollY)scrollTo(0,0)};top();setTimeout(top,0);requestAnimationFrame(()=>setTimeout(top,30))});
 }
+</script>
+<script>
+/* Back up and Reset sit in both views. An inline panel moves to the view that asked for it. */
+(()=>{const $=s=>document.querySelector(s);for(const [from,to,panel,on] of [["#mBk","#bk","#backup","on"],["#mRs","#reset","#confirm","on"]]){
+ const b=$(from),t=$(to),p=panel&&$(panel),home=p&&[p.parentNode,p.nextSibling];
+ const shut=()=>{if(p.classList.contains(on))p.classList.remove(on)};
+ if(p)t.addEventListener("click",e=>{if(e.isTrusted&&p.parentNode!==home[0]){shut();home[0].insertBefore(p,home[1])}},true);
+ b.addEventListener("click",()=>{if(p&&p.previousElementSibling!==b.parentNode){shut();b.parentNode.after(p)}t.click();if(p&&p.classList.contains(on))p.scrollIntoView({block:"nearest"})})}})();
 </script>
 </body>
 </html>

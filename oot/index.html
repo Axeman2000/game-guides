@@ -68,7 +68,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;
 button:focus-visible,input:focus-visible,select:focus-visible,.rg:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .scope{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;font-size:14px;color:var(--mut);flex-wrap:wrap}
 .sbtn{font:600 13.5px "IBM Plex Sans Condensed",sans-serif;min-height:36px;padding:4px 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-.sbtn.warn{border-color:var(--red);color:var(--red)}
+.sbtn.warn{border-color:var(--red);color:#f08d78}
 .chh{font:400 18px Anton,sans-serif;margin:14px 0 2px;display:flex;align-items:center;gap:8px}
 .chh i{font:600 12px "IBM Plex Sans Condensed",sans-serif;font-style:normal;color:var(--bg);background:var(--child);border-radius:6px;padding:1px 7px}
 .chh i.a{background:var(--adult)}
@@ -132,7 +132,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.rg:focus-visible{
 .row .loc{margin-left:4px}
 .wli{margin:4px 0;padding-left:18px;text-indent:-14px}.wli::before{content:"▸  ";color:var(--gold)}
 .wbox{background:var(--card);border-left:4px solid var(--bc);border-radius:10px;padding:10px 14px;margin:10px 0}
-.wbox .bt{font:700 11.5px "IBM Plex Sans Condensed",sans-serif;color:var(--bc);letter-spacing:.06em}.wbox .bt b{color:var(--ink);font-size:15px;letter-spacing:0;margin-left:6px}
+.wbox .bt{font:700 12.5px "IBM Plex Sans Condensed",sans-serif;color:var(--bc);color:color-mix(in srgb,var(--bc) 78%,#fff);letter-spacing:.06em}.wbox .bt b{color:var(--ink);font-size:15px;letter-spacing:0;margin-left:6px}
 .wbox p{margin:4px 0;font-size:15px}
 .wtab{overflow-x:auto;margin:10px 0}.wtab table{border-collapse:collapse;width:100%;font-size:14.5px}
 .wtab th{background:var(--gold);color:#0c1510;text-align:left;padding:6px 8px}.wtab td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -144,6 +144,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,.rg:focus-visible{
 #bk p{font-size:14.5px;margin:6px 0}#bkmsg{color:var(--up)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+<style>
+/* rows off screen wait until you scroll near them, so the page opens faster */
+#list .it{content-visibility:auto;contain-intrinsic-size:auto 120px}
+</style>
+<script>/* with scripts on, keep the long read-only copy out of the first paint; the page shows what's needed once it starts */
+if(location.hash!=='#walkthrough'){document.documentElement.classList.add('boot');addEventListener('DOMContentLoaded',()=>document.documentElement.classList.remove('boot'))}</script>
+<style>.boot #wtview{display:none!important}</style>
 </head>
 <body>
 <header>

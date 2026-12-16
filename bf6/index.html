@@ -224,6 +224,7 @@ body.hide .wt.on{display:none}
     <button data-f="miss" aria-pressed="false">Missable</button>
   </div>
   <input type="search" id="q" placeholder="Search every mission…" aria-label="Search">
+  <button class="chip" id="mBk" type="button">Back up progress</button>
 </div>
 <div class="ctrls" id="chips"></div>
 
@@ -603,6 +604,14 @@ function frame(now){const t=(now-t0)/1000;
 document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAnimationFrame(raf);else raf=requestAnimationFrame(frame)});
 all();wtSync();route();raf=requestAnimationFrame(frame);
 }
+</script>
+<script>
+/* Back up and Reset sit in both views. An inline panel moves to the view that asked for it. */
+(()=>{const $=s=>document.querySelector(s);for(const [from,to,panel,on] of [["#mBk","#wbk"]]){
+ const b=$(from),t=$(to),p=panel&&$(panel),home=p&&[p.parentNode,p.nextSibling];
+ const shut=()=>{if(p.classList.contains(on))p.classList.remove(on)};
+ if(p)t.addEventListener("click",e=>{if(e.isTrusted&&p.parentNode!==home[0]){shut();home[0].insertBefore(p,home[1])}},true);
+ b.addEventListener("click",()=>{if(p&&p.previousElementSibling!==b.parentNode){shut();b.parentNode.after(p)}t.click();if(p&&p.classList.contains(on))p.scrollIntoView({block:"nearest"})})}})();
 </script>
 </body>
 </html>
