@@ -23,6 +23,7 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 | Resident Evil HD Remaster (PC, Jill & Chris) | [`rehd/`](rehd/) | [`rehd/RE-HD-Remaster-Walkthrough.pdf`](rehd/RE-HD-Remaster-Walkthrough.pdf) |
 | The Crew Motorfest (PC, Season 11) | [`crewmotorfest/`](crewmotorfest/) | [`Vol. 1`](crewmotorfest/crewmotorfest-vol1.pdf) · [`Vol. 2`](crewmotorfest/crewmotorfest-vol2.pdf) · [`Vol. 3`](crewmotorfest/crewmotorfest-vol3.pdf) |
 | World of Warcraft: Forever (client 1.60.1, Vols. 1–3 levels 1–60) | [`wow-forever/`](wow-forever/) | [`Vol. 1`](wow-forever/wow-forever-vol1.pdf) · [`Vol. 2`](wow-forever/wow-forever-vol2.pdf) · [`Vol. 3`](wow-forever/wow-forever-vol3.pdf) |
+| Yoshi's Crafted World (Switch, 100%) | [`yoshiscraftedworld/`](yoshiscraftedworld/) | [`yoshiscraftedworld/yoshiscraftedworld-vol1.pdf`](yoshiscraftedworld/yoshiscraftedworld-vol1.pdf) |
 | Zelda: Breath of the Wild (Switch 2 Edition + both DLC) | [`botw/`](botw/) | [`botw/BotW_Walkthrough.pdf`](botw/BotW_Walkthrough.pdf) |
 | Zelda: Link's Awakening (Switch remake) | [`linksawakening/`](linksawakening/) | [`linksawakening/Links_Awakening_Walkthrough.pdf`](linksawakening/Links_Awakening_Walkthrough.pdf) |
 | Zelda: Ocarina of Time (Switch 2) | [`oot/`](oot/) | [`oot/OoT_Walkthrough.pdf`](oot/OoT_Walkthrough.pdf) |
