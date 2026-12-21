@@ -1,0 +1,29 @@
+{
+ "name": "Zelda: Tears of the Kingdom Guide",
+ "short_name": "TotK Guide",
+ "description": "152 shrines, 120 Lightroots, 147 caves and 900 Korok spots on zoomable Surface, Sky and Depths maps, plus a walkthrough with ticks.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0b0b0c",
+ "theme_color": "#0b0b0c",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

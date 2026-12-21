@@ -1,5 +1,0 @@
-/* Self-hosted so guides open offline and without a third-party request. SIL Open Font License, see the OFL files here. */
-@font-face{font-family:Anton;font-style:normal;font-weight:400;font-display:swap;src:url(anton-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:400;font-display:swap;src:url(ibm-plex-sans-condensed-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(ibm-plex-sans-condensed-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:'IBM Plex Sans Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(ibm-plex-sans-condensed-latin-700-normal.woff2) format('woff2')}

@@ -1,0 +1,29 @@
+{
+ "name": "Warframe Guide",
+ "short_name": "Warframe",
+ "description": "A tickable Warframe guide for Update 45: Tau: every main and side quest in order with boss tactics and the choices you can't undo, Star Chart Junctions, open-world collectibles and achievements, with a map that shares your ticks.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#07090f",
+ "theme_color": "#07090f",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

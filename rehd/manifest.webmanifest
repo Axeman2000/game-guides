@@ -1,0 +1,29 @@
+{
+ "name": "Resident Evil HD Remaster Guide",
+ "short_name": "RE HD Guide",
+ "description": "Full walkthroughs for Jill and Chris, with every missable, ending, file and weapon, all 44 achievements and a zoomable mansion map.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0d0b0a",
+ "theme_color": "#0d0b0a",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

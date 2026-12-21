@@ -1,0 +1,28 @@
+{
+ "files": [
+  "./",
+  "ekn.json",
+  "ekn.webp",
+  "eks.json",
+  "eks.webp",
+  "kn.json",
+  "kn.webp",
+  "ks.json",
+  "ks.webp",
+  "world.webp",
+  "zep.json",
+  "zep.webp",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "../fonts/wow-forever.css",
+  "../fonts/anton/anton-latin-400-normal.woff2",
+  "../fonts/cinzel-decorative/cinzel-decorative-latin-700-normal.woff2",
+  "../fonts/cinzel/cinzel-latin-600-normal.woff2",
+  "../fonts/cinzel/cinzel-latin-700-normal.woff2",
+  "../fonts/fira-sans-condensed/fira-sans-condensed-latin-400-normal.woff2",
+  "../fonts/fira-sans-condensed/fira-sans-condensed-latin-600-normal.woff2"
+ ]
+}

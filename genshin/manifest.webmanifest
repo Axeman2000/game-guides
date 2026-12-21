@@ -1,0 +1,29 @@
+{
+ "name": "Genshin Impact Guide",
+ "short_name": "Genshin",
+ "description": "A first-time player walkthrough in four volumes, with a field map of 1,600+ oculi, shrines, world quests and missables you can tick off.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0b1330",
+ "theme_color": "#0b1330",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

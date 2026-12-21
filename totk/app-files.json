@@ -1,0 +1,14 @@
+{
+ "files": [
+  "./",
+  "terrain.webp",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "../fonts/totk.css",
+  "../fonts/marcellus-sc/marcellus-sc-latin-400-normal.woff2",
+  "../fonts/marcellus/marcellus-latin-400-normal.woff2"
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "files": [
+  "./",
+  "terrain-drift.webp",
+  "terrain-duviri.webp",
+  "terrain-poe.webp",
+  "terrain-vallis.webp",
+  "terrain.webp",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "../fonts/warframe.css",
+  "../fonts/barlow-semi-condensed/barlow-semi-condensed-latin-400-normal.woff2",
+  "../fonts/barlow-semi-condensed/barlow-semi-condensed-latin-600-normal.woff2",
+  "../fonts/barlow-semi-condensed/barlow-semi-condensed-latin-700-normal.woff2",
+  "../fonts/cinzel/cinzel-latin-700-normal.woff2"
+ ]
+}

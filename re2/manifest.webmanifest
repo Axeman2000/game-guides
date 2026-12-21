@@ -1,0 +1,29 @@
+{
+ "name": "Resident Evil 2 Guide",
+ "short_name": "RE2 Guide",
+ "description": "All four Leon and Claire runs, with every Mr. Raccoon, file, safe code, weapon part and trophy on a room-by-room case map you can tick off.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0a1016",
+ "theme_color": "#0a1016",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

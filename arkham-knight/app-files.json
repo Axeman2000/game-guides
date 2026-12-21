@@ -1,0 +1,16 @@
+{
+ "files": [
+  "./",
+  "gotham.webp",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "../fonts/arkham-knight.css",
+  "../fonts/anton/anton-latin-400-normal.woff2",
+  "../fonts/ibm-plex-sans-condensed/ibm-plex-sans-condensed-latin-400-normal.woff2",
+  "../fonts/ibm-plex-sans-condensed/ibm-plex-sans-condensed-latin-600-normal.woff2",
+  "../fonts/ibm-plex-sans-condensed/ibm-plex-sans-condensed-latin-700-normal.woff2"
+ ]
+}

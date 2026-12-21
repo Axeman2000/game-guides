@@ -1,0 +1,29 @@
+{
+ "name": "Phantom Blade Zero Guide",
+ "short_name": "PB Zero",
+ "description": "A tickable Phantom Blade Zero guide: the true-ending checklist, every missable Tale, all 40 Sha-Chi Amber and 40 Blackstone shards, Quick Hand's 16 treasures and boss tactics, with a map of all eight regions that shares your ticks.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0c0b0a",
+ "theme_color": "#0c0b0a",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

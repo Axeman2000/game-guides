@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-guide="re2" data-key="re2map-v1">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RE2 Case Map · Resident Evil 2 (2019)</title>
 <!-- share -->
 <meta name="description" content="All four Leon and Claire runs, with every Mr. Raccoon, file, safe code, weapon part and trophy on a room-by-room case map you can tick off.">
@@ -17,8 +17,7 @@
 <meta property="og:image:alt" content="RESIDENT EVIL 2: All four runs, room by room">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /share -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans+Condensed:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../fonts/re2.css">
 <style>
 /* VOICE: a survivor's case board: calm, precise, a little ominous; a tool you check between saves.
    IDEA: a lab readout. Raccoon City as one zoomable case sheet with a slowly turning G-virus double helix behind it.
@@ -145,6 +144,32 @@ footer{margin-top:28px;color:var(--mut);font-size:13.5px;border-top:1px solid va
 .nojs{background:#1d140a;border:1px solid var(--amber2);border-radius:10px;padding:10px 14px;color:#f0c79a;font-size:14px;margin:10px 0}
 @media(max-width:600px){.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.stat{min-width:0;padding:6px 8px}.stat b{font-size:19px}#mark{width:34px;height:48px}.seg a{padding:0 16px}}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1016">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="RE2 Guide">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(){var d=document.documentElement;if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true)d.classList.add('standalone');if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});})();</script>
+<style>
+html.standalone body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+html.standalone body::before{content:"";position:fixed;z-index:9998;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#0a1016}
+html.standalone .switch{top:calc(0 + env(safe-area-inset-top))}
+html.standalone .mapbox{top:calc(76px + env(safe-area-inset-top))}
+html.standalone .toc{top:calc(80px + env(safe-area-inset-top))}
+html{-webkit-tap-highlight-color:transparent}
+button,label,input[type=checkbox],svg,canvas{touch-action:manipulation}
+html.standalone button,html.standalone label,html.standalone svg,html.standalone canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.appbar{position:fixed;z-index:9999;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));box-sizing:border-box;background:#0a1016;color:#e6ebee;border:1px solid #d4af37;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font:15px/1.45 system-ui,-apple-system,sans-serif;text-align:left}
+.appbar p{margin:0 0 10px}.appbar div{display:flex;gap:8px;flex-wrap:wrap}
+.appbar button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #e6ebee55;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.appbar button.main{background:#d4af37;border-color:#d4af37;color:#0a1016}
+.appbar .shr{display:inline-block;width:14px;height:17px;vertical-align:-3px;border:2px solid currentColor;border-top:0;border-radius:0 0 3px 3px;position:relative;margin:0 2px}
+.appbar .shr::before{content:"";position:absolute;left:50%;top:-7px;width:2px;height:12px;margin-left:-1px;background:currentColor}
+.offpill{position:fixed;z-index:9997;right:12px;top:calc(10px + env(safe-area-inset-top));background:#0a1016;color:#e6ebee;border:1px solid #e6ebee55;border-radius:999px;padding:4px 10px;font:600 12px/1.4 system-ui,sans-serif}
+.offpill[hidden]{display:none}
+</style>
+<script src="../app.js" defer></script>
 </head>
 <body>
 <div class="wrap">

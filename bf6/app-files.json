@@ -1,0 +1,16 @@
+{
+ "files": [
+  "./",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "../fonts/bf6.css",
+  "../fonts/anton/anton-latin-400-normal.woff2",
+  "../fonts/barlow-condensed/barlow-condensed-latin-400-normal.woff2",
+  "../fonts/barlow-condensed/barlow-condensed-latin-500-normal.woff2",
+  "../fonts/barlow-condensed/barlow-condensed-latin-600-normal.woff2",
+  "../fonts/barlow-condensed/barlow-condensed-latin-700-normal.woff2"
+ ]
+}

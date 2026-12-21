@@ -1,0 +1,29 @@
+{
+ "name": "God of War Guide",
+ "short_name": "God of War",
+ "description": "All 51 Odin's Ravens, 45 artifacts, 21 Nornir chests, 11 Jötnar shrines, the nine Valkyries, Muspelheim, Niflheim and the secret ending, in a tickable guide and a map of the Lake of Nine.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0c0f13",
+ "theme_color": "#0c0f13",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

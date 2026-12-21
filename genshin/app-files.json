@@ -1,0 +1,32 @@
+{
+ "files": [
+  "./",
+  "east.json",
+  "east.webp",
+  "fontaine.json",
+  "fontaine.webp",
+  "inazuma.json",
+  "inazuma.webp",
+  "natlan.json",
+  "natlan.webp",
+  "nodkrai.json",
+  "nodkrai.webp",
+  "snezhnaya.json",
+  "snezhnaya.webp",
+  "sumeru.json",
+  "sumeru.webp",
+  "world.webp",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "../fonts/genshin.css",
+  "../fonts/cardo/cardo-latin-400-italic.woff2",
+  "../fonts/cardo/cardo-latin-400-normal.woff2",
+  "../fonts/cardo/cardo-latin-700-normal.woff2",
+  "../fonts/source-sans-3/source-sans-3-latin-400-normal.woff2",
+  "../fonts/source-sans-3/source-sans-3-latin-600-normal.woff2",
+  "../fonts/source-sans-3/source-sans-3-latin-700-normal.woff2"
+ ]
+}

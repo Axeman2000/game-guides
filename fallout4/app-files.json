@@ -1,0 +1,17 @@
+{
+ "files": [
+  "./",
+  "cw.webp",
+  "fh.webp",
+  "nw.webp",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "../fonts/fallout4.css",
+  "../fonts/roboto-condensed/roboto-condensed-latin-400-normal.woff2",
+  "../fonts/roboto-condensed/roboto-condensed-latin-500-normal.woff2",
+  "../fonts/roboto-condensed/roboto-condensed-latin-700-normal.woff2"
+ ]
+}

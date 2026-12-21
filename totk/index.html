@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-guide="totk" data-key="totk-map-v1">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tears of the Kingdom — Map &amp; Walkthrough</title>
 <!-- share -->
 <meta name="description" content="152 shrines, 120 Lightroots, 147 caves and 900 Korok spots on zoomable Surface, Sky and Depths maps, plus a walkthrough with ticks.">
@@ -18,8 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- /share -->
 <meta name="claude:search" content="An interactive checklist map and web walkthrough for The Legend of Zelda: Tears of the Kingdom. Zoom a schematic map of the surface, sky and depths with numbered pins for shrines, Lightroots, caves, wells, armor and Korok spots, and tick items off in a list or a step-by-step walkthrough. Dark teal and gold game-guide style with a glowing ring of floating stones that tracks progress.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Marcellus+SC&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../fonts/totk.css">
 <style>
 :root{--base:#0b1d26;--card:#10303a;--card2:#0e2730;--jade:#5ef0a8;--gold:#e0b84a;--cream:#ffe3a3;--text:#ece6d2;--mute:#a9b8b8;--turq:#3fc1c9;--red:#d2553a;--lime:#9ccc3a}
 *{box-sizing:border-box}
@@ -136,6 +135,30 @@ footer{max-width:1200px;margin:30px auto;padding:0 16px;color:var(--mute);font-s
 <script>/* with scripts on, keep the long read-only copy out of the first paint; the page shows what's needed once it starts */
 if(location.hash!=='#walkthrough'){document.documentElement.classList.add('boot');addEventListener('DOMContentLoaded',()=>document.documentElement.classList.remove('boot'))}</script>
 <style>.boot #paneWalk{display:none!important}</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="TotK Guide">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(){var d=document.documentElement;if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true)d.classList.add('standalone');if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});})();</script>
+<style>
+html.standalone body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+html.standalone body::before{content:"";position:fixed;z-index:9998;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#0b0b0c}
+html.standalone .switchbar{top:calc(0 + env(safe-area-inset-top))}
+html{-webkit-tap-highlight-color:transparent}
+button,label,input[type=checkbox],svg,canvas{touch-action:manipulation}
+html.standalone button,html.standalone label,html.standalone svg,html.standalone canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.appbar{position:fixed;z-index:9999;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));box-sizing:border-box;background:#0b0b0c;color:#ece6d2;border:1px solid #e0b84a;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font:15px/1.45 system-ui,-apple-system,sans-serif;text-align:left}
+.appbar p{margin:0 0 10px}.appbar div{display:flex;gap:8px;flex-wrap:wrap}
+.appbar button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #ece6d255;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.appbar button.main{background:#e0b84a;border-color:#e0b84a;color:#0b0b0c}
+.appbar .shr{display:inline-block;width:14px;height:17px;vertical-align:-3px;border:2px solid currentColor;border-top:0;border-radius:0 0 3px 3px;position:relative;margin:0 2px}
+.appbar .shr::before{content:"";position:absolute;left:50%;top:-7px;width:2px;height:12px;margin-left:-1px;background:currentColor}
+.offpill{position:fixed;z-index:9997;right:12px;top:calc(10px + env(safe-area-inset-top));background:#0b0b0c;color:#ece6d2;border:1px solid #ece6d255;border-radius:999px;padding:4px 10px;font:600 12px/1.4 system-ui,sans-serif}
+.offpill[hidden]{display:none}
+</style>
+<script src="../app.js" defer></script>
 </head>
 <body>
 <header>

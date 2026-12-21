@@ -1,0 +1,18 @@
+{
+ "files": [
+  "./",
+  "citymap-small.webp",
+  "citymap.webp",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "../fonts/cyberpunk.css",
+  "../fonts/barlow/barlow-latin-400-normal.woff2",
+  "../fonts/barlow/barlow-latin-600-normal.woff2",
+  "../fonts/barlow/barlow-latin-800-normal.woff2",
+  "../fonts/rajdhani/rajdhani-latin-600-normal.woff2",
+  "../fonts/rajdhani/rajdhani-latin-700-normal.woff2"
+ ]
+}

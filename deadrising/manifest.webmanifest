@@ -1,0 +1,29 @@
+{
+ "name": "Dead Rising Deluxe Remaster Guide",
+ "short_name": "Dead Rising",
+ "description": "All 48 survivors, 12 psychopaths, 100 PP stickers and the true ending, on a mall map with a 72-hour clock and a case-by-case walkthrough.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0b0b0c",
+ "theme_color": "#0b0b0c",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

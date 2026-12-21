@@ -1,0 +1,19 @@
+{
+ "files": [
+  "./",
+  "terrain-kauai.webp",
+  "terrain-maui.webp",
+  "terrain-oahu.webp",
+  "terrain.webp",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "../fonts/crewmotorfest.css",
+  "../fonts/barlow-semi-condensed/barlow-semi-condensed-latin-400-normal.woff2",
+  "../fonts/barlow-semi-condensed/barlow-semi-condensed-latin-600-normal.woff2",
+  "../fonts/barlow-semi-condensed/barlow-semi-condensed-latin-700-normal.woff2",
+  "../fonts/bebas-neue/bebas-neue-latin-400-normal.woff2"
+ ]
+}

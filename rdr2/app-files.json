@@ -1,0 +1,20 @@
+{
+ "files": [
+  "./",
+  "terrain.webp",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "../fonts/rdr2.css",
+  "../fonts/anton/anton-latin-400-normal.woff2",
+  "../fonts/barlow-condensed/barlow-condensed-latin-500-italic.woff2",
+  "../fonts/barlow-condensed/barlow-condensed-latin-500-normal.woff2",
+  "../fonts/barlow/barlow-latin-400-italic.woff2",
+  "../fonts/barlow/barlow-latin-400-normal.woff2",
+  "../fonts/barlow/barlow-latin-600-normal.woff2",
+  "../fonts/barlow/barlow-latin-700-normal.woff2",
+  "../fonts/rye/rye-latin-400-normal.woff2"
+ ]
+}

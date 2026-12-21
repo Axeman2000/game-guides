@@ -1,0 +1,29 @@
+{
+ "name": "The Crew Motorfest Guide",
+ "short_name": "Motorfest",
+ "description": "Every playlist event and photo op on O'ahu and Maui, Kaua'i Expeditions, the Tomb Raider: Ni'ihau DLC, crates, beacons, wildlife and all 51 trophies.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#100b0f",
+ "theme_color": "#100b0f",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
