@@ -1,7 +1,7 @@
 {
  "name": "Warframe Guide",
  "short_name": "Warframe",
- "description": "A tickable Warframe guide for Update 45: Tau: every main and side quest in order with boss tactics and the choices you can't undo, Star Chart Junctions, open-world collectibles and achievements, with a map that shares your ticks.",
+ "description": "A tickable Warframe guide for Update 45: Tau: every main and side quest in order with boss tactics and the choices you can't undo, Star Chart Junctions, open-world collectibles, syndicates, Mastery tests and dailies, with a map that shares your ticks.",
  "id": "./",
  "start_url": "./",
  "scope": "./",

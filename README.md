@@ -22,7 +22,7 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 | Resident Evil 4 (2023 remake, Gold Edition incl. Separate Ways) | [`re4/`](re4/) | [`re4/RE4-Remake-Walkthrough.pdf`](re4/RE4-Remake-Walkthrough.pdf) |
 | Resident Evil HD Remaster (PC, Jill & Chris) | [`rehd/`](rehd/) | [`rehd/RE-HD-Remaster-Walkthrough.pdf`](rehd/RE-HD-Remaster-Walkthrough.pdf) |
 | The Crew Motorfest (PC, Season 11) | [`crewmotorfest/`](crewmotorfest/) | [`Vol. 1`](crewmotorfest/crewmotorfest-vol1.pdf) · [`Vol. 2`](crewmotorfest/crewmotorfest-vol2.pdf) · [`Vol. 3`](crewmotorfest/crewmotorfest-vol3.pdf) |
-| Warframe (Update 45: Tau, all platforms, Vols. 1–3) | [`warframe/`](warframe/) | [`Vol. 1`](warframe/warframe-vol1.pdf) · [`Vol. 2`](warframe/warframe-vol2.pdf) · [`Vol. 3`](warframe/warframe-vol3.pdf) |
+| Warframe (Update 45: Tau, all platforms, Vols. 1–4) | [`warframe/`](warframe/) | [`Vol. 1`](warframe/warframe-vol1.pdf) · [`Vol. 2`](warframe/warframe-vol2.pdf) · [`Vol. 3`](warframe/warframe-vol3.pdf) · [`Vol. 4`](warframe/warframe-vol4.pdf) |
 | World of Warcraft: Forever (client 1.60.1, Vols. 1–3 levels 1–60) | [`wow-forever/`](wow-forever/) | [`Vol. 1`](wow-forever/wow-forever-vol1.pdf) · [`Vol. 2`](wow-forever/wow-forever-vol2.pdf) · [`Vol. 3`](wow-forever/wow-forever-vol3.pdf) |
 | Yoshi's Crafted World (Switch, 100%) | [`yoshiscraftedworld/`](yoshiscraftedworld/) | [`yoshiscraftedworld/yoshiscraftedworld-vol1.pdf`](yoshiscraftedworld/yoshiscraftedworld-vol1.pdf) |
 | Zelda: Breath of the Wild (Switch 2 Edition + both DLC) | [`botw/`](botw/) | [`botw/BotW_Walkthrough.pdf`](botw/BotW_Walkthrough.pdf) |
