@@ -1,0 +1,29 @@
+{
+ "name": "Zelda: Ocarina of Time Guide",
+ "short_name": "OoT Guide",
+ "description": "All 36 Heart Pieces, 100 Gold Skulltulas, upgrades and secrets on a zoomable Hyrule map, plus a walkthrough you can tick off as you play.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0c1510",
+ "theme_color": "#0c1510",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
