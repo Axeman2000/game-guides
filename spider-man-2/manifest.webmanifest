@@ -1,0 +1,29 @@
+{
+ "name": "Marvel's Spider-Man 2 Guide",
+ "short_name": "Spidey 2",
+ "description": "A tickable Spider-Man 2 guide: every mission, all 14 districts, every suit and trophy.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0a0b18",
+ "theme_color": "#0a0b18",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
