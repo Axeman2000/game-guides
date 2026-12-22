@@ -13,6 +13,7 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 | God of War (2018, PS4/PS5) | [`godofwar/`](godofwar/) | [`godofwar/godofwar-vol1.pdf`](godofwar/godofwar-vol1.pdf) |
 | God of War Ragnarök (PS5/PS4/PC) | [`gowragnarok/`](gowragnarok/) | [`gowragnarok/gowragnarok-vol1.pdf`](gowragnarok/gowragnarok-vol1.pdf) |
 | Grand Theft Auto VI (PS5 / Xbox Series X\|S, Vol. 1 secret cars, weapons, money & items; Vol. 2 story, Chapters 1–2; Vol. 3 story, Chapter 3; Vol. 4 story, Chapters 4–5) | [`gta6/`](gta6/) | [`Vol. 1`](gta6/gta6-vol1.pdf) · [`Vol. 2`](gta6/gta6-vol2.pdf) · [`Vol. 3`](gta6/gta6-vol3.pdf) · [`Vol. 4`](gta6/gta6-vol4.pdf) |
+| It Takes Two | [`ittakestwo/`](ittakestwo/) | [`ittakestwo/ittakestwo-vol1.pdf`](ittakestwo/ittakestwo-vol1.pdf) |
 | Metal Gear Solid (Master Collection Vol. 1) | [`mgs1/`](mgs1/) | [`mgs1/Metal-Gear-Solid-Walkthrough.pdf`](mgs1/Metal-Gear-Solid-Walkthrough.pdf) |
 | Metal Gear Solid 4 (Master Collection Vol. 2) | [`mgs4/`](mgs4/) | [`mgs4/MGS4_Walkthrough.pdf`](mgs4/MGS4_Walkthrough.pdf) |
 | Phantom Blade Zero (PS5/PC) | [`phantombladezero/`](phantombladezero/) | [`phantombladezero/phantombladezero-vol1.pdf`](phantombladezero/phantombladezero-vol1.pdf) |

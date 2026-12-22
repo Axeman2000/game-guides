@@ -1,0 +1,29 @@
+{
+ "name": "It Takes Two Guide",
+ "short_name": "It Takes Two",
+ "description": "It Takes Two walkthrough: separate steps for Cody and May, all 25 minigames, 21 trophies, 15 bosses and a stitched chapter map.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#1b2233",
+ "theme_color": "#1b2233",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
