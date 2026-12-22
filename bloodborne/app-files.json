@@ -1,0 +1,28 @@
+{
+ "files": [
+  "./",
+  "terrain-byrgenwerth.webp",
+  "terrain-cainhurst.webp",
+  "terrain-cathedral.webp",
+  "terrain-chalice.webp",
+  "terrain-dream.webp",
+  "terrain-frontier.webp",
+  "terrain-hamlet.webp",
+  "terrain-hnightmare.webp",
+  "terrain-lecture.webp",
+  "terrain-mensis.webp",
+  "terrain-research.webp",
+  "terrain-woods.webp",
+  "terrain-yahargul.webp",
+  "terrain-yharnam.webp",
+  "terrain.webp",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "../fonts/bloodborne.css",
+  "../fonts/alegreya-sans/alegreya-sans-latin-400-normal.woff2",
+  "../fonts/alegreya-sans/alegreya-sans-latin-700-normal.woff2"
+ ]
+}
