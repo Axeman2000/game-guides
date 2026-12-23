@@ -200,6 +200,39 @@ dialog h3{font:700 20px Cardo,serif;color:var(--gold2);margin:0 0 4px}
 @media(max-width:860px){.wgrid{grid-template-columns:minmax(0,1fr)}.wnav{display:none}#wsel{display:block}.wtop .prog{margin-left:0}.qf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;animation:none!important}}
+/*NAV2*/
+.wsearch{position:relative;max-width:760px;margin:0 0 10px}
+.wsearch input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(22,33,74,.7);color:var(--ink);font-size:16px}
+.wres{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 4px);max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#0f1838;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.wres button{display:block;width:100%;text-align:left;padding:10px 14px;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.wres button:hover,.wres button:focus{background:rgba(212,175,55,.12);outline:none}
+.wres small{display:block;color:var(--sky);font-size:12px;font-weight:700;letter-spacing:.04em}
+.wres span{display:block;font-size:14px;color:var(--dim);margin-top:2px}
+.wres mark{background:rgba(212,175,55,.35);color:var(--ink);border-radius:3px}
+.wres .none{padding:12px 14px;color:var(--dim)}
+.wcont{max-width:760px;margin:0 0 12px}
+.wcont button{width:100%;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid var(--gold);background:rgba(212,175,55,.1);color:var(--gold2);font:inherit;cursor:pointer}
+.wcont small{display:block;color:var(--dim);font-size:12px}
+details.wst{margin:2px 0 8px 36px;border-left:2px solid rgba(212,175,55,.35);padding-left:10px}
+details.wst.free{margin-left:0}
+details.wst summary{cursor:pointer;color:var(--gold);font-size:14px;font-weight:700;padding:4px 0;list-style:none}
+details.wst summary::-webkit-details-marker{display:none}
+details.wst summary::before{content:"▸ ";display:inline-block;transition:transform .15s}
+details.wst[open] summary::before{content:"▾ "}
+details.wst .sb{font-size:14.5px;line-height:1.55;color:var(--ink)}
+.witem.done details.wst summary{color:var(--dim)}
+.wfab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;display:flex;gap:8px}
+.wfab .btn{box-shadow:0 6px 18px rgba(0,0,0,.5);background:#16214a}
+.wsheet{position:fixed;inset:0;z-index:60;background:rgba(5,8,20,.6);display:flex;align-items:flex-end}
+.wsheet[hidden]{display:none}
+.wsheet-in{width:100%;max-height:80vh;overflow:auto;background:#0f1838;border-top:1px solid var(--gold);border-radius:16px 16px 0 0;padding:10px 12px calc(16px + env(safe-area-inset-bottom))}
+.wsheet-hd{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-10px;background:#0f1838;padding:6px 0}
+.wsheet-hd b{font:700 22px Cardo,serif;color:var(--gold2)}
+#wsheet-nav a{display:flex;justify-content:space-between;gap:10px;padding:10px 6px;color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.05)}
+#wsheet-nav a.full{color:var(--dim)}
+#wsheet-nav small{color:var(--dim)}
+#wsheet-nav .pt{margin:12px 6px 2px;color:var(--sky);font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+@media(min-width:861px){#wfab-ch{display:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1330">
@@ -276,10 +309,14 @@ html.standalone button,html.standalone label,html.standalone svg,html.standalone
   </div>
   <div class="tools wtools">
     <button class="chip" id="whide" aria-pressed="false">Hide ticked</button>
+    <button class="chip" id="wsteps" aria-pressed="false">Show all steps</button>
     <a class="btn" id="wpdf" href="#">Volume PDF</a>
     <button class="btn" id="backup2">Back up progress</button>
     <button class="btn warn" id="reset2">Reset</button>
   </div>
+  <div class="wsearch"><input type="search" id="wq" placeholder="Search the walkthrough (all 4 volumes)" aria-label="Search the walkthrough" autocomplete="off">
+    <div id="wres" class="wres" hidden></div></div>
+  <div id="wcont" class="wcont" hidden></div>
   <div class="wgrid">
     <nav class="wnav" id="wnav" aria-label="Chapters"></nav>
     <select id="wsel" aria-label="Jump to chapter"></select>
@@ -287,6 +324,9 @@ html.standalone button,html.standalone label,html.standalone svg,html.standalone
   </div>
 </div>
 
+
+<div class="wfab" id="wfab" hidden><button class="btn" id="wfab-ch" aria-haspopup="dialog">☰ Chapters</button><button class="btn" id="wfab-top" aria-label="Back to top">↑</button></div>
+<div class="wsheet" id="wsheet" hidden role="dialog" aria-modal="true" aria-label="Chapters"><div class="wsheet-in"><div class="wsheet-hd"><b>Chapters</b><button class="btn" id="wsheet-x" aria-label="Close">✕</button></div><nav id="wsheet-nav"></nav></div></div>
 
 <div id="pane-plan" hidden>
   <div class="wtop"><div><h2 class="ph">Character Planner</h2>
@@ -745,7 +785,12 @@ function render(){drawControls();drawProg();drawMap();drawList()}
 let qt=0;$("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();qw=qnorm(q).trim().split(" ").filter(Boolean);clearTimeout(qt);qt=setTimeout(()=>{drawList();drawMap()},120)});
 
 // ---------- walkthrough view
-let wv=0, whide=false;
+let wv=0, whide=false, wopen=false;
+try{const s=JSON.parse(localStorage.getItem("genshin-walk-ui")||"{}");wopen=!!s.open}catch(e){}
+const ISSTEP=x=>/^1\. /.test(x||"");
+const plain=x=>(x||"").replace(/<br\s*\/?>/g," ").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#39;/g,"'").replace(/&quot;/g,'"');
+const nsteps=x=>(x.match(/(^|<br>)\d+\. /g)||[]).length;
+const stepsBox=(body,label,free,id)=>`<details class="wst${free?" free":""}" ${id?`id="${id}"`:""} ${wopen?"open":""}><summary>${label} (${nsteps(body)})</summary><div class="sb">${body}</div></details>`;
 const BC={red:"var(--red)",gold:"var(--gold)",green:"var(--green)",grey:"#a3abc4",sky:"var(--sky)"};
 const RC={mond:"#6fd3b5",liyue:"#e8a94a",inazuma:"#b28af0",sumeru:"#8fd16a",fontaine:"#5ab4f0",natlan:"#f07a5a",nodkrai:"#aabef0",snezh:"#b4dcfa"};
 function sections(v){const secs=[];let cur=null,part=null;
@@ -756,32 +801,37 @@ function drawWalk(){
   const V=WT[wv];
   $("wvols").innerHTML=WT.map((v,i)=>`<button class="chip" aria-pressed="${i===wv}" data-v="${i}">Vol. ${v.n} · ${esc(v.t)}</button>`).join("");
   $("wpdf").href=V.pdf;$("wpdf").textContent=`Vol. ${V.n} PDF`;
-  $("whide").setAttribute("aria-pressed",whide);$("wbody").classList.toggle("hide",whide);
+  $("whide").setAttribute("aria-pressed",whide);$("wbody").classList.toggle("hide",whide);$("wsteps").setAttribute("aria-pressed",wopen);$("wsteps").textContent=wopen?"Fold all steps":"Show all steps";
   let h="",sec=-1,rc="var(--gold)";
   V.b.forEach((b,i)=>{
     if(b.t==="part"){rc=RC[b.r]||"var(--gold)";h+=`<div class="part" style="--rc:${rc}"><small>${esc(b.kick)}</small><b>${esc(b.x)}</b><span>${esc(b.sub)}</span></div>`}
     else if(b.t==="kick")h+=`<p class="kick">${b.x}</p>`;
-    else if(b.t==="head"){sec++;h+=`<h2 id="ws-${wv}-${sec}">${b.x}</h2>`}
-    else if(b.t==="h2")h+=`<h3>${b.x}</h3>`;
-    else if(b.t==="p")h+=`<p class="${b.s?"s":""}">${b.x}</p>`;
+    else if(b.t==="head"){sec++;h+=`<h2 id="ws-${wv}-${sec}" data-b="${i}">${b.x}</h2>`}
+    else if(b.t==="h2")h+=`<h3 id="wb-${wv}-${i}">${b.x}</h3>`;
+    else if(b.t==="p"){
+      if(/^<b>Every objective, in order<\/b>$/.test(b.x)){}
+      else if(ISSTEP(b.x)){const prev=V.b[i-1];h+=stepsBox(b.x,prev&&/Every objective/.test(prev.x||"")?"Every objective, in order":"Steps",true,`wb-${wv}-${i}`)}
+      else h+=`<p class="${b.s?"s":""}" id="wb-${wv}-${i}">${b.x}</p>`}
     else if(b.t==="qf")h+=`<div class="qf" style="--rc:${rc}">${["Quest file","Area","Unlock","Primogems"].map((k,j)=>`<div><small>${k.toUpperCase()}</small><span>${esc(b.x[j])}</span></div>`).join("")}</div>`;
     else if(b.t==="chk"||b.t==="col"){const d=done[b.id],num=b.t==="col"?(BYID[b.id][4].match(/#(\d+)/)||[,""])[1]:"";
-      h+=`<label class="wrow ${d?"done":""}" id="w-${b.id}"><input type="checkbox" data-id="${b.id}" ${d?"checked":""}><span class="tx">${num?`<span class="num">${num}</span>`:""}${b.x}</span>${b.t==="col"?`<button class="go" data-map="${b.id}">Show on map ›</button>`:""}</label>`}
+      let tx=b.x,st="";const k=tx.search(/<br>1\. /);if(k>0&&b.t==="chk"){st=tx.slice(k+4);tx=tx.slice(0,k)}
+      const row=`<label class="wrow ${d?"done":""}" id="w-${b.id}"><input type="checkbox" data-id="${b.id}" ${d?"checked":""}><span class="tx">${num?`<span class="num">${num}</span>`:""}${tx}</span>${b.t==="col"?`<button class="go" data-map="${b.id}">Show on map ›</button>`:""}</label>`;
+      h+=st?`<div class="witem ${d?"done":""}">${row}${stepsBox(st,"Steps",false)}</div>`:row}
     else if(b.t==="grid"){const z=BYID[b.c[0][0]][2];
       h+=`<div class="ghead"><span class="sub">${b.c.filter(c=>done[c[0]]).length}/${b.c.length} found</span><button class="go" data-map="${b.c.find(c=>!done[c[0]])?.[0]||b.c[0][0]}">Show on map ›</button></div><div class="grid">`+
         b.c.map(c=>`<label class="cell ${done[c[0]]?"done":""}" id="w-${c[0]}"><input type="checkbox" data-id="${c[0]}" ${done[c[0]]?"checked":""} aria-label="${esc(BYID[c[0]][4])}">${esc(c[1])}</label>`).join("")+`</div>`}
-    else if(b.t==="box")h+=`<div class="wbox" style="--bc:${BC[b.k]}"><div class="bt">◆ ${esc(b.tag)}<b>${b.ti}</b></div>${b.l.map(x=>`<p>${x}</p>`).join("")}</div>`;
+    else if(b.t==="box")h+=`<div class="wbox" id="wb-${wv}-${i}" style="--bc:${BC[b.k]}"><div class="bt">◆ ${esc(b.tag)}<b>${b.ti}</b></div>${b.l.map(x=>`<p>${x}</p>`).join("")}</div>`;
     else if(b.t==="table")h+=`<table class="wt">${b.r.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;});
-  $("wbody").innerHTML=h;drawWNav();}
+  $("wbody").innerHTML=h;drawWNav();if(typeof drawCont==="function")drawCont();}
 function drawWNav(){
   const secs=sections(wv);let n="",lastPart=null,opts="";
   let all=0,dn=0,cAll=0,cDn=0;
   WT[wv].b.forEach(b=>{if(b.t==="chk"){all++;if(done[b.id])dn++}if(b.t==="col"){cAll++;if(done[b.id])cDn++}if(b.t==="grid")b.c.forEach(c=>{cAll++;if(done[c[0]])cDn++})});
   secs.forEach((s,i)=>{if(s.part!==lastPart){lastPart=s.part;n+=`<div class="pt">${esc(s.part||"Start")}</div>`;opts+=`<optgroup label="${esc(s.part||"Start")}">`}
-    const d=s.ids.filter(x=>done[x]).length,t=s.ids.length,title=s.title.replace(/<[^>]+>/g,"");
+    const d=s.ids.filter(x=>done[x]).length,t=s.ids.length,title=plain(s.title);
     n+=`<a href="#ws-${wv}-${i}" data-s="${i}" class="${t&&d===t?"full":""}"><span>${esc(title)}</span>${t?`<small>${d}/${t}</small>`:""}</a>`;
     opts+=`<option value="${i}">${esc(title)}${t?` (${d}/${t})`:""}</option>`});
-  $("wnav").innerHTML=n;$("wsel").innerHTML=`<option value="">Jump to chapter…</option>`+opts;
+  $("wnav").innerHTML=n;$("wsheet-nav").innerHTML=n;$("wsel").innerHTML=`<option value="">Jump to chapter…</option>`+opts;
   const stat=(lbl,d,a)=>`<div class="stat"><b>${d}/${a}</b><span>${lbl}</span><div class="bar"><i style="width:${a?Math.round(d/a*100):0}%"></i></div></div>`;
   $("wprog").innerHTML=stat("Story steps",dn,all)+stat("Collectibles",cDn,cAll);}
 const jump=i=>{const el=$(`ws-${wv}-${i}`);if(el)el.scrollIntoView({behavior:reduce?"auto":"smooth"})};
@@ -789,9 +839,53 @@ $("wnav").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)retur
 $("wsel").onchange=e=>{if(e.target.value!=="")jump(e.target.value);e.target.value=""};
 $("wvols").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wv=+b.dataset.v;drawWalk();window.scrollTo(0,0)});
 $("whide").onclick=()=>{whide=!whide;drawWalk()};
-$("wbody").addEventListener("change",e=>{const c=e.target;if(!c.dataset.id)return;tick(c.dataset.id,c.checked);c.parentElement.classList.toggle("done",c.checked);drawWNav();
+$("wbody").addEventListener("change",e=>{const c=e.target;if(!c.dataset.id)return;tick(c.dataset.id,c.checked);c.parentElement.classList.toggle("done",c.checked);const wi=c.closest(".witem");if(wi)wi.classList.toggle("done",c.checked);drawWNav();
   const g=c.closest(".grid");if(g){const hd=g.previousElementSibling.querySelector(".sub"),cs=g.querySelectorAll("input");hd.textContent=`${[...cs].filter(x=>x.checked).length}/${cs.length} found`}});
 $("wbody").addEventListener("click",e=>{const b=e.target.closest("button.go");if(!b)return;e.preventDefault();showOnMap(b.dataset.map)});
+
+/*NAV2 walkthrough navigation*/
+const saveWUI=()=>{try{localStorage.setItem("genshin-walk-ui",JSON.stringify({open:wopen,v:wv,b:wpos.b,title:wpos.title}))}catch(e){}};
+var wpos={b:null,title:""};
+try{const s=JSON.parse(localStorage.getItem("genshin-walk-ui")||"{}");if(s.b!=null){wpos={b:s.b,title:s.title||"",v:s.v||0}}}catch(e){}
+$("wsteps").onclick=()=>{wopen=!wopen;saveWUI();document.querySelectorAll("#wbody details.wst").forEach(d=>d.open=wopen);$("wsteps").setAttribute("aria-pressed",wopen);$("wsteps").textContent=wopen?"Fold all steps":"Show all steps"};
+// show a block, opening any folded steps around it
+function showBlock(v,b,sec){if(wv!==v){wv=v;drawWalk()}
+  let el=b!=null?$(`wb-${v}-${b}`):null;
+  if(!el&&b!=null){let j=b;while(j>=0&&!el){const x=WT[v].b[j];if(x.t==="head"){el=document.querySelector(`#wbody h2[data-b="${j}"]`)}else if(x.id){el=$("w-"+x.id)}else if(x.t==="grid"){el=$("w-"+x.c[0][0])}j--}}
+  if(!el&&sec!=null)el=$(`ws-${v}-${sec}`);
+  if(!el)return;if(whide&&el.closest(".done")){whide=false;drawWalk();return showBlock(v,b,sec)}
+  const dt=el.tagName==="DETAILS"?el:el.closest(".witem")?.querySelector("details");if(dt)dt.open=true;
+  el.scrollIntoView({block:"center",behavior:"auto"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}
+// search every volume
+const WIDX=[];WT.forEach((V,v)=>{let ch="",sec=-1;V.b.forEach((b,i)=>{if(b.t==="head"){sec++;ch=plain(b.x)}
+  let t="";if(b.t==="head"||b.t==="h2"||b.t==="p"||b.t==="chk"||b.t==="col"||b.t==="kick")t=b.x;else if(b.t==="box")t=b.ti+" "+b.l.join(" ");else if(b.t==="table")t=b.r.map(r=>r.join(" ")).join(" ");else if(b.t==="grid")t=b.c.map(c=>c[1]).join(" ");
+  if(t)WIDX.push({v,i,sec,ch,t:plain(t),k:qnorm(plain(t).toLowerCase())})})});
+const hl=(s,ws)=>{let o=esc(s);ws.forEach(w=>{if(w.length>1)o=o.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<mark>$1</mark>")});return o};
+function wsearch(){const q=$("wq").value.trim();if(q.length<2){$("wres").hidden=true;return}
+  const ws=qnorm(q.toLowerCase()).trim().split(" ").filter(Boolean);
+  const hits=WIDX.filter(x=>ws.every(w=>x.k.includes(w))).map(x=>{const lo=x.t.toLowerCase();let sc=0;if(WT[x.v].b[x.i].t==="head")sc-=40;if(lo.startsWith(ws[0]))sc-=10;if(ws.length>1&&qnorm(lo).includes(ws.join(" ")))sc-=30;if(x.ch.toLowerCase().includes(ws.join(" ")))sc-=8;sc+=x.t.length/200;return[sc,x]}).sort((a,b)=>a[0]-b[0]).slice(0,40).map(a=>a[1]);
+  $("wres").innerHTML=hits.length?hits.map(x=>{const lo=x.t.toLowerCase(),p=Math.max(0,lo.indexOf(ws[0])-50);const snip=(p?"…":"")+x.t.slice(p,p+150)+(x.t.length>p+150?"…":"");
+    return `<button data-v="${x.v}" data-i="${x.i}" data-s="${x.sec}"><small>Vol. ${WT[x.v].n} · ${esc(x.ch||"Before You Start")}</small><span>${hl(snip,ws)}</span></button>`}).join(""):`<div class="none">Nothing found for “${esc(q)}”.</div>`;
+  $("wres").hidden=false}
+let wqt=0;$("wq").addEventListener("input",()=>{clearTimeout(wqt);wqt=setTimeout(wsearch,120)});
+$("wq").addEventListener("keydown",e=>{if(e.key==="Escape"){$("wres").hidden=true;$("wq").blur()}if(e.key==="Enter"){const f=$("wres").querySelector("button");if(f)f.click()}if(e.key==="ArrowDown"){const f=$("wres").querySelector("button");if(f){e.preventDefault();f.focus()}}});
+$("wres").addEventListener("keydown",e=>{const b=e.target.closest("button");if(!b)return;if(e.key==="ArrowDown"&&b.nextElementSibling){e.preventDefault();b.nextElementSibling.focus()}if(e.key==="ArrowUp"){e.preventDefault();(b.previousElementSibling||$("wq")).focus()}});
+$("wres").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("wres").hidden=true;showBlock(+b.dataset.v,+b.dataset.i,+b.dataset.s)});
+document.addEventListener("click",e=>{if(!e.target.closest(".wsearch"))$("wres").hidden=true});
+// remember the chapter you are reading
+let wst=0;addEventListener("scroll",()=>{if(pane!=="walk")return;clearTimeout(wst);wst=setTimeout(()=>{
+  const hs=[...document.querySelectorAll("#wbody h2[data-b]")];let cur=null;for(const h2 of hs){if(h2.getBoundingClientRect().top<160)cur=h2;else break}
+  if(cur){wpos={b:+cur.dataset.b,title:plain(cur.innerHTML),v:wv};saveWUI()}
+  $("wfab").hidden=pane!=="walk";$("wfab-top").hidden=window.scrollY<600},200)},{passive:true});
+function drawCont(){const c=$("wcont");if(wpos.b==null||(wpos.v===wv&&window.scrollY>400)){c.hidden=true;return}
+  c.innerHTML=`<button id="wcont-b"><small>Continue where you left off</small>Vol. ${WT[wpos.v||0].n} · ${esc(wpos.title)} ›</button>`;c.hidden=false;
+  $("wcont-b").onclick=()=>{c.hidden=true;showBlock(wpos.v||0,null,null);const el=document.querySelector(`#wbody h2[data-b="${wpos.b}"]`);if(el)el.scrollIntoView({block:"start"})}}
+// floating buttons and chapter sheet (phones)
+const openSheet=on=>{$("wsheet").hidden=!on;document.body.style.overflow=on?"hidden":"";if(on)$("wsheet-x").focus()};
+$("wfab-ch").onclick=()=>openSheet(true);$("wsheet-x").onclick=()=>openSheet(false);
+$("wsheet").addEventListener("click",e=>{if(e.target.id==="wsheet")openSheet(false);const a=e.target.closest("a");if(!a)return;e.preventDefault();openSheet(false);jump(a.dataset.s)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("wsheet").hidden)openSheet(false)});
+$("wfab-top").onclick=()=>window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
 function gotoWalk(id){wv=WLOC[id];showPane("walk");drawWalk();const el=$("w-"+id);if(el){if(whide&&done[id]){whide=false;drawWalk()}
   const t=$("w-"+id);t.scrollIntoView({block:"center",behavior:"auto"});t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash")}}
 
@@ -801,6 +895,7 @@ function showPane(p,fromHash){if(p===pane&&!fromHash)return;scr[pane]=window.scr
   $("pane-map").hidden=p!=="map";$("pane-walk").hidden=p!=="walk";$("pane-plan").hidden=p!=="plan";$("sw-plan").setAttribute("aria-selected",p==="plan");
   $("sw-map").setAttribute("aria-selected",p==="map");$("sw-walk").setAttribute("aria-selected",p==="walk");
   const want=p==="walk"?"#walkthrough":p==="plan"?"#planner":"#map";if(location.hash!==want)history.replaceState(null,"",want);
+  $("wfab").hidden=p!=="walk";$("wfab-top").hidden=true;
   if(p==="walk"){drawWalk()}else if(p==="plan"){drawPlan()}else{render()}
   window.scrollTo(0,scr[p]||0);}
 addEventListener("hashchange",()=>showPane(location.hash==="#walkthrough"?"walk":location.hash==="#planner"?"plan":"map",true));
