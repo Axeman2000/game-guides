@@ -1,7 +1,7 @@
 {
  "name": "Elden Ring Guide",
  "short_name": "Elden Ring",
- "description": "A tickable Elden Ring guide: the full route to Leyndell, 135 bosses, quests you can miss, upgrades and gear, with a painted map.",
+ "description": "A tickable Elden Ring guide: the full route to every ending, 170 bosses, quests you can miss, upgrades and gear, with a painted map.",
  "id": "./",
  "start_url": "./",
  "scope": "./",
