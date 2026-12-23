@@ -233,6 +233,25 @@ details.wst .sb{font-size:14.5px;line-height:1.55;color:var(--ink)}
 #wsheet-nav small{color:var(--dim)}
 #wsheet-nav .pt{margin:12px 6px 2px;color:var(--sky);font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
 @media(min-width:861px){#wfab-ch{display:none}}
+/*CODES*/
+.codes{margin:0 auto 12px;max-width:1240px;border:1px solid var(--line);border-radius:12px;background:rgba(22,33,74,.55)}
+.codes summary{cursor:pointer;padding:10px 14px;font-weight:700;color:var(--gold2);list-style:none}
+.codes summary::-webkit-details-marker{display:none}
+.codes .cg{color:var(--gold)}
+.codes .cn{font-weight:600;color:var(--dim);font-size:14px;margin-left:6px}
+.codes .cn b{color:var(--gold);}
+.codes-in{padding:0 14px 12px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
+.crow.used{opacity:.5}
+.crow code{font:700 16px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);letter-spacing:.04em;word-break:break-all}
+.crow .rw{display:block;font-size:13.5px;color:var(--dim);margin-top:2px}
+.crow .rw b{color:var(--gold)}
+.crow .grp{display:block;font-size:12.5px;color:var(--sky)}
+.crow .cb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.crow .cb .btn{padding:6px 10px;font-size:14px}
+.crow label{font-size:13px;color:var(--dim);display:flex;gap:4px;align-items:center}
+.crow .new{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;color:#0b0b0c;background:var(--gold);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+@media(max-width:560px){.crow{grid-template-columns:minmax(0,1fr)}.crow .cb{justify-content:flex-start}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1330">
@@ -273,6 +292,9 @@ html.standalone button,html.standalone label,html.standalone svg,html.standalone
   </div>
   <p class="reassure">Your ticks are shared between the map and the walkthrough. Switch back and forth any time without losing progress.</p>
 </div>
+<details class="codes" id="codes" hidden><summary><span class="cg">◆</span> Redeem codes <span id="codes-n" class="cn"></span></summary>
+  <div class="codes-in"><p class="sub">Active codes, checked automatically every few hours. Tap <b>Redeem</b> to open the official page with the code filled in (sign in there), or enter it in game: Paimon menu → Settings → Account → Redeem Code. Most codes need Adventure Rank 10.</p>
+  <div id="codes-list"></div><p class="sub" id="codes-src"></p></div></details>
 
 <div id="pane-map">
 <nav class="tabs" id="tabs" aria-label="Area"></nav>
@@ -842,6 +864,38 @@ $("whide").onclick=()=>{whide=!whide;drawWalk()};
 $("wbody").addEventListener("change",e=>{const c=e.target;if(!c.dataset.id)return;tick(c.dataset.id,c.checked);c.parentElement.classList.toggle("done",c.checked);const wi=c.closest(".witem");if(wi)wi.classList.toggle("done",c.checked);drawWNav();
   const g=c.closest(".grid");if(g){const hd=g.previousElementSibling.querySelector(".sub"),cs=g.querySelectorAll("input");hd.textContent=`${[...cs].filter(x=>x.checked).length}/${cs.length} found`}});
 $("wbody").addEventListener("click",e=>{const b=e.target.closest("button.go");if(!b)return;e.preventDefault();showOnMap(b.dataset.map)});
+
+
+/*CODES redeem codes, from codes.json (refreshed on GitHub every few hours)*/
+(function(){
+  const USED="genshin-codes-used";let used={};try{used=JSON.parse(localStorage.getItem(USED)||"{}")}catch(e){}
+  const saveU=()=>{try{localStorage.setItem(USED,JSON.stringify(used))}catch(e){}};
+  const e2=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmt=n=>n>=1000?n.toLocaleString("en-US"):n;
+  const day=d=>{const t=Date.parse(d+"T00:00:00Z");return isNaN(t)?d:new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})};
+  function draw(D){
+    const rows=(D.codes||[]).filter(r=>r.server!=="CN");if(!rows.length)return;
+    const now=Date.now(),isNew=r=>now-Date.parse(r.found+"T00:00:00Z")<7*864e5;
+    const left=rows.filter(r=>!r.codes.some(c=>used[c])).length;
+    $("codes-n").innerHTML=left?`· <b>${left} to claim</b>`:`· all claimed`;
+    $("codes-list").innerHTML=rows.map(r=>{const done=r.codes.some(c=>used[c]);
+      const rw=r.rewards.map(([n,q])=>/Primogem/.test(n)?`<b>${fmt(q)} ${e2(n)}s</b>`:`${fmt(q)} ${e2(n)}`).join(" · ");
+      const exp=r.expiry&&!/unknown|indef/i.test(r.expiry)?` · ends ${day(r.expiry)}`:"";
+      return r.codes.slice(0,1).map((c,k)=>`<div class="crow ${done?"used":""}"><div><code>${e2(c)}</code>${isNew(r)?`<span class="new">NEW</span>`:""}
+        ${r.codes.length>1?`<span class="grp">Backups if it runs out (same reward, use only one): ${r.codes.slice(1).map(e2).join(", ")}</span>`:""}
+        <span class="rw">${rw}<br>Found ${day(r.found)}${exp}</span></div>
+        <div class="cb"><button class="btn" data-copy="${e2(c)}">Copy</button><a class="btn" href="https://genshin.hoyoverse.com/en/gift?code=${encodeURIComponent(c)}" target="_blank" rel="noopener">Redeem ›</a>
+        <label><input type="checkbox" data-used="${e2(c)}" ${used[c]?"checked":""}> Claimed</label></div></div>`).join("")}).join("");
+    $("codes-src").innerHTML=`List from the <a href="${e2(D.source_url)}" target="_blank" rel="noopener">Genshin Impact Wiki</a> (CC BY-SA)${D.changed?`, last changed ${day(D.changed)}`:""}. Codes can stop working early if they run out.`;
+    $("codes").hidden=false}
+  $("codes").addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;
+    try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Copied ✓"}catch(err){b.textContent="Copy failed"}setTimeout(()=>b.textContent="Copy",1600)});
+  $("codes").addEventListener("change",e=>{const c=e.target.dataset.used;if(!c)return;if(e.target.checked)used[c]=1;else delete used[c];saveU();draw(window.__codes)});
+  const take=D=>{if(D&&D.codes){window.__codes=D;draw(D)}};
+  // GitHub's raw copy first (always fresh, skips the offline cache), then the saved copy beside the page
+  fetch("https://raw.githubusercontent.com/Axeman2000/game-guides/main/genshin/codes.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(take)
+    .catch(()=>fetch("codes.json").then(r=>r.json()).then(take).catch(()=>{}));
+})();
 
 /*NAV2 walkthrough navigation*/
 const saveWUI=()=>{try{localStorage.setItem("genshin-walk-ui",JSON.stringify({open:wopen,v:wv,b:wpos.b,title:wpos.title}))}catch(e){}};
