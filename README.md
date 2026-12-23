@@ -17,6 +17,7 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 | It Takes Two | [`ittakestwo/`](ittakestwo/) | [`ittakestwo/ittakestwo-vol1.pdf`](ittakestwo/ittakestwo-vol1.pdf) |
 | Marvel's Spider-Man 2 | [`spider-man-2/`](spider-man-2/) | [`spider-man-2/spider-man-2-vol1.pdf`](spider-man-2/spider-man-2-vol1.pdf) |
 | Marvel's Spider-Man Remastered + The City That Never Sleeps (PS5) | [`spider-man/`](spider-man/) | [`spider-man/spider-man-vol1.pdf`](spider-man/spider-man-vol1.pdf) |
+| Marvel's Spider-Man: Miles Morales | [`miles-morales/`](miles-morales/) | [`miles-morales/miles-morales-vol1.pdf`](miles-morales/miles-morales-vol1.pdf) |
 | Metal Gear Solid (Master Collection Vol. 1) | [`mgs1/`](mgs1/) | [`mgs1/Metal-Gear-Solid-Walkthrough.pdf`](mgs1/Metal-Gear-Solid-Walkthrough.pdf) |
 | Metal Gear Solid 4 (Master Collection Vol. 2) | [`mgs4/`](mgs4/) | [`mgs4/MGS4_Walkthrough.pdf`](mgs4/MGS4_Walkthrough.pdf) |
 | Phantom Blade Zero (PS5/PC) | [`phantombladezero/`](phantombladezero/) | [`phantombladezero/phantombladezero-vol1.pdf`](phantombladezero/phantombladezero-vol1.pdf) |
