@@ -1,0 +1,29 @@
+{
+ "name": "Old School RuneScape Guide",
+ "short_name": "OSRS Guide",
+ "description": "Everything a free account can do: all 25 free quests in order, 3 bosses, skills, money and clues, with a map that shares your ticks.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ecdcb4",
+ "theme_color": "#ecdcb4",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
