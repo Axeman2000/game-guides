@@ -1,0 +1,29 @@
+{
+ "name": "Elden Ring Guide",
+ "short_name": "Elden Ring",
+ "description": "A tickable Elden Ring guide: the full route to Leyndell, 135 bosses, quests you can miss, upgrades and gear, with a painted map.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#100d0a",
+ "theme_color": "#100d0a",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "files": [
+  "./",
+  "terrain-00.webp",
+  "terrain-01.webp",
+  "terrain-02.webp",
+  "terrain-10.webp",
+  "terrain-11.webp",
+  "terrain-12.webp",
+  "terrain-20.webp",
+  "terrain-21.webp",
+  "terrain-22.webp",
+  "terrain-30.webp",
+  "terrain-31.webp",
+  "terrain-32.webp",
+  "terrain.webp",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "../fonts/eldenring.css",
+  "../fonts/alegreya-sans/alegreya-sans-latin-400-normal.woff2",
+  "../fonts/alegreya-sans/alegreya-sans-latin-700-normal.woff2"
+ ]
+}
