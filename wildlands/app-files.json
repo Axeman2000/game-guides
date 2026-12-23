@@ -1,0 +1,25 @@
+{
+ "files": [
+  "./",
+  "terrain-00.webp",
+  "terrain-01.webp",
+  "terrain-02.webp",
+  "terrain-10.webp",
+  "terrain-11.webp",
+  "terrain-12.webp",
+  "terrain-20.webp",
+  "terrain-21.webp",
+  "terrain-22.webp",
+  "terrain.webp",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "../fonts/wildlands.css",
+  "../fonts/barlow-semi-condensed/barlow-semi-condensed-latin-400-normal.woff2",
+  "../fonts/barlow-semi-condensed/barlow-semi-condensed-latin-600-normal.woff2",
+  "../fonts/barlow-semi-condensed/barlow-semi-condensed-latin-700-normal.woff2",
+  "../fonts/saira-stencil-one/saira-stencil-one-latin-400-normal.woff2"
+ ]
+}

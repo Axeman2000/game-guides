@@ -11,6 +11,7 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 | Dead Rising Deluxe Remaster (2024, 72 Hour Mode + Overtime) | [`deadrising/`](deadrising/) | [`deadrising/Dead-Rising-Deluxe-Remaster-Walkthrough.pdf`](deadrising/Dead-Rising-Deluxe-Remaster-Walkthrough.pdf) |
 | Fallout 4 (Anniversary Edition) | [`fallout4/`](fallout4/) | [`fallout4/Fallout4_AE_Walkthrough.pdf`](fallout4/Fallout4_AE_Walkthrough.pdf) |
 | Genshin Impact (7.3, Vol. 1 Mondstadt & Liyue, Vol. 2 Inazuma & Sumeru, Vol. 3 Fontaine & Natlan, Vol. 4 Nod-Krai & Snezhnaya) | [`genshin/`](genshin/) | [`Vol. 1`](genshin/Genshin_Vol1_Walkthrough.pdf) · [`Vol. 2`](genshin/Genshin_Vol2_Walkthrough.pdf) · [`Vol. 3`](genshin/Genshin_Vol3_Walkthrough.pdf) · [`Vol. 4`](genshin/Genshin_Vol4_Walkthrough.pdf) |
+| Ghost Recon Wildlands | [`wildlands/`](wildlands/) | [`Vol. 1`](wildlands/wildlands-vol1.pdf) · [`Vol. 2`](wildlands/wildlands-vol2.pdf) · [`Vol. 3`](wildlands/wildlands-vol3.pdf) |
 | God of War (2018, PS4/PS5) | [`godofwar/`](godofwar/) | [`godofwar/godofwar-vol1.pdf`](godofwar/godofwar-vol1.pdf) |
 | God of War Ragnarök (PS5/PS4/PC) | [`gowragnarok/`](gowragnarok/) | [`gowragnarok/gowragnarok-vol1.pdf`](gowragnarok/gowragnarok-vol1.pdf) |
 | Grand Theft Auto VI (PS5 / Xbox Series X\|S, Vol. 1 secret cars, weapons, money & items; Vol. 2 story, Chapters 1–2; Vol. 3 story, Chapter 3; Vol. 4 story, Chapters 4–5) | [`gta6/`](gta6/) | [`Vol. 1`](gta6/gta6-vol1.pdf) · [`Vol. 2`](gta6/gta6-vol2.pdf) · [`Vol. 3`](gta6/gta6-vol3.pdf) · [`Vol. 4`](gta6/gta6-vol4.pdf) |
