@@ -21,7 +21,7 @@ Checklist walkthroughs (PDF) and interactive collectible maps, one folder per ga
 | Marvel's Wolverine | [`wolverine/`](wolverine/) | [`wolverine/wolverine-vol1.pdf`](wolverine/wolverine-vol1.pdf) |
 | Metal Gear Solid (Master Collection Vol. 1) | [`mgs1/`](mgs1/) | [`mgs1/Metal-Gear-Solid-Walkthrough.pdf`](mgs1/Metal-Gear-Solid-Walkthrough.pdf) |
 | Metal Gear Solid 4 (Master Collection Vol. 2) | [`mgs4/`](mgs4/) | [`mgs4/MGS4_Walkthrough.pdf`](mgs4/MGS4_Walkthrough.pdf) |
-| Old School RuneScape (Vol. 1 Free to Play, Vol. 2 New Member) | [`osrs/`](osrs/) | [`Vol. 1`](osrs/osrs-vol1.pdf) · [`Vol. 2`](osrs/osrs-vol2.pdf) |
+| Old School RuneScape (Vol. 1 Free to Play, Vol. 2 New Member, Vol. 3 Mid Game) | [`osrs/`](osrs/) | [`Vol. 1`](osrs/osrs-vol1.pdf) · [`Vol. 2`](osrs/osrs-vol2.pdf) · [`Vol. 3`](osrs/osrs-vol3.pdf) |
 | Phantom Blade Zero (PS5/PC) | [`phantombladezero/`](phantombladezero/) | [`phantombladezero/phantombladezero-vol1.pdf`](phantombladezero/phantombladezero-vol1.pdf) |
 | Red Dead Redemption 2 (PC, Vol. 1 Chapters 1–2, Vol. 2 Chapters 3–4, Vol. 3 Chapters 5–6, Vol. 4 Epilogue & 100%) | [`rdr2/`](rdr2/) | [`Vol. 1`](rdr2/RDR2-Walkthrough-Vol1.pdf) · [`Vol. 2`](rdr2/RDR2-Walkthrough-Vol2.pdf) · [`Vol. 3`](rdr2/RDR2-Walkthrough-Vol3.pdf) · [`Vol. 4`](rdr2/RDR2-Walkthrough-Vol4.pdf) |
 | Resident Evil 2 (2019 remake) | [`re2/`](re2/) | [`re2/RE2_Walkthrough.pdf`](re2/RE2_Walkthrough.pdf) |
