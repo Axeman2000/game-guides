@@ -1,7 +1,7 @@
 {
  "name": "Elden Ring Guide",
  "short_name": "Elden Ring",
- "description": "A tickable Elden Ring guide: the full route to every ending, 170 bosses, quests you can miss, upgrades and gear, with a painted map.",
+ "description": "A tickable Elden Ring guide: every ending and Shadow of the Erdtree, 212 bosses, quests you can miss and gear, with two painted maps.",
  "id": "./",
  "start_url": "./",
  "scope": "./",
