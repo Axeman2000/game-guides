@@ -179,6 +179,7 @@ html.standalone button,html.standalone label,html.standalone svg,html.standalone
 .offpill[hidden]{display:none}
 </style>
 <script src="../app.js" defer></script>
+<style id="fix1224">#q{flex:none}.ly span[style*="#d06a4e"]{color:#de8166!important}</style>
 </head>
 <body>
 <header class="top">
@@ -628,7 +629,7 @@ document.addEventListener('visibilitychange',()=>document.hidden?stopCyl():start
 /* ---------- boot ---------- */
 renderList();renderWalk();applyHide();progress();
 showPane(location.hash==='#walkthrough'?'walkthrough':'map',true);
-addEventListener('load',()=>{if(location.hash==='#map')setTimeout(()=>scrollTo(0,0),0)});
+addEventListener('load',()=>{const nv=performance.getEntriesByType('navigation')[0];if(location.hash==='#map'&&(!nv||nv.type==='navigate'))setTimeout(()=>scrollTo(0,0),0)});
 setVB(FULL());overlay();startCyl();
 }
 </script>

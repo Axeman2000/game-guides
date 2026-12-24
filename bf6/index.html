@@ -194,6 +194,7 @@ html.standalone button,html.standalone label,html.standalone svg,html.standalone
 .offpill[hidden]{display:none}
 </style>
 <script src="../app.js" defer></script>
+<style id="fix1224">.it .iw{margin-top:3px;padding:2px 0}</style>
 </head>
 <body>
 <div class="wrap">
@@ -269,7 +270,8 @@ html.standalone button,html.standalone label,html.standalone svg,html.standalone
 
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div>
   <h4 id="dlgT">Reset everything?</h4>
-  <p>This clears every tick on this map, for all nine missions. You can't undo it.</p>
+  <p>This clears every tick on this map, for all nine missions. You can't undo it, so back up your progress first if you might want it again.</p>
+    <button id="rsBk">Back up first</button>
   <button class="danger" id="yes">Reset</button><button id="no">Keep progress</button>
 </div></div>
 
@@ -638,5 +640,7 @@ all();wtSync();route();raf=requestAnimationFrame(frame);
  if(p)t.addEventListener("click",e=>{if(e.isTrusted&&p.parentNode!==home[0]){shut();home[0].insertBefore(p,home[1])}},true);
  b.addEventListener("click",()=>{if(p&&p.previousElementSibling!==b.parentNode){shut();b.parentNode.after(p)}t.click();if(p&&p.classList.contains(on))p.scrollIntoView({block:"nearest"})})}})();
 </script>
+<script>/* Reset: "Back up first" */
+(()=>{const $=i=>document.getElementById(i);for(const [b,box,bk] of [["rsBk","dlg","wbk"]])$(b).addEventListener("click",()=>{$(box).classList.remove("on");$(bk).click();$("bcode").focus()})})();</script>
 </body>
 </html>

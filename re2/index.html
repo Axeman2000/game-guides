@@ -170,6 +170,7 @@ html.standalone button,html.standalone label,html.standalone svg,html.standalone
 .offpill[hidden]{display:none}
 </style>
 <script src="../app.js" defer></script>
+<style id="fix1224">#confirm.on{flex-wrap:wrap}</style>
 </head>
 <body>
 <div class="wrap">
@@ -216,7 +217,7 @@ html.standalone button,html.standalone label,html.standalone svg,html.standalone
 
 <footer>
   <span>Companion to the Resident Evil 2 walkthrough PDF. Progress saves in this browser only; use Back up progress to move it.</span>
-  <span><button class="chipbtn" id="reset">Reset progress</button> <span id="confirm">Clear every tick? <button class="yes" id="yes">Clear</button><button id="no">Keep</button></span></span>
+  <span><button class="chipbtn" id="reset">Reset progress</button> <span id="confirm">Clear every tick? <button id="rsBk">Back up first</button> <button class="yes" id="yes">Clear</button><button id="no">Keep</button></span></span>
 </footer>
 </div>
 <script>
@@ -422,5 +423,9 @@ if(location.hash==='#walkthrough'){pane='map';showPane('walkthrough')}
  if(p)t.addEventListener("click",e=>{if(e.isTrusted&&p.parentNode!==home[0]){shut();home[0].insertBefore(p,home[1])}},true);
  b.addEventListener("click",()=>{if(p&&p.previousElementSibling!==b.parentNode){shut();b.parentNode.after(p)}t.click();if(p&&p.classList.contains(on))p.scrollIntoView({block:"nearest"})})}})();
 </script>
+<script>/* Reset: "Back up first" */
+(()=>{const $=i=>document.getElementById(i),p=$("bkp"),home=[p.parentNode,p.nextSibling];$("rsBk").addEventListener("click",()=>{$("confirm").classList.remove("on");
+if(p.classList.contains("on")&&p.offsetParent){p.scrollIntoView({block:"center"});return}
+if($("mBk").offsetParent)$("mBk").click();else{p.classList.remove("on");home[0].insertBefore(p,home[1]);$("bk").click()}p.scrollIntoView({block:"center"})})})();</script>
 </body>
 </html>
