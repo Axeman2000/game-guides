@@ -1,0 +1,27 @@
+{
+ "files": [
+  "./",
+  "terrain-bill.webp",
+  "terrain-bus.webp",
+  "terrain-dam.webp",
+  "terrain-jack.webp",
+  "terrain-lab.webp",
+  "terrain-lake.webp",
+  "terrain-lb.webp",
+  "terrain-out.webp",
+  "terrain-pitt.webp",
+  "terrain-qz.webp",
+  "terrain-sub.webp",
+  "terrain-uni.webp",
+  "terrain.webp",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "../fonts/tlou1.css",
+  "../fonts/barlow-semi-condensed/barlow-semi-condensed-latin-400-normal.woff2",
+  "../fonts/barlow-semi-condensed/barlow-semi-condensed-latin-600-normal.woff2",
+  "../fonts/barlow-semi-condensed/barlow-semi-condensed-latin-700-normal.woff2"
+ ]
+}
