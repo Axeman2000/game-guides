@@ -1,0 +1,29 @@
+{
+ "name": "Goat Simulator 3 Guide",
+ "short_name": "Goat Sim 3",
+ "description": "A tickable guide to Goat Simulator 3 with a painted map: every event, 200 trinkets, 29 ramps, 6 tapes, 102 Instincts and the ending.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#edf6fa",
+ "theme_color": "#edf6fa",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
