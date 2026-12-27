@@ -1,0 +1,29 @@
+{
+ "name": "The Last of Us Part II Guide",
+ "short_name": "TLOU Part II",
+ "description": "A tickable guide to The Last of Us Part II Remastered: every chapter and 286 collectibles, with a painted journey map.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#111921",
+ "theme_color": "#111921",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
