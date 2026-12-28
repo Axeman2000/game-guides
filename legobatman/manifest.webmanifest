@@ -1,0 +1,29 @@
+{
+ "name": "LEGO Batman: Legacy of the Dark Knight Guide",
+ "short_name": "LEGO Batman",
+ "description": "Tickable story guide: 14 brick-built mission maps, 124 collectibles, every Red Brick, boss tips and all 52 trophies.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0e1a30",
+ "theme_color": "#0e1a30",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
