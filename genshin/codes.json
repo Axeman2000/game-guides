@@ -1,8 +1,46 @@
 {
- "changed": "2026-12-23",
+ "changed": "2026-12-28",
  "source": "Genshin Impact Wiki (Fandom), Promotional Code page, CC BY-SA",
  "source_url": "https://genshin-impact.fandom.com/wiki/Promotional_Code",
  "codes": [
+  {
+   "codes": [
+    "HappyNewYear"
+   ],
+   "server": "G",
+   "rewards": [
+    [
+     "Mora",
+     20000
+    ],
+    [
+     "Grace of Everwinter",
+     1
+    ],
+    [
+     "Hero's Wit",
+     3
+    ],
+    [
+     "Order of the Morning",
+     1
+    ],
+    [
+     "Hoarfrost Soup",
+     1
+    ],
+    [
+     "Iridescent Aria",
+     1
+    ],
+    [
+     "\"Energy-Replenishing Meal\"",
+     1
+    ]
+   ],
+   "found": "2026-12-27",
+   "expiry": "2027-01-10"
+  },
   {
    "codes": [
     "ULBBS93Q1I7R"
