@@ -1,7 +1,7 @@
 {
  "name": "Hogwarts Legacy Guide",
  "short_name": "Hogwarts",
- "description": "A tickable Hogwarts Legacy guide: 42 main quests, 12 assignments, 58 side quests and 24 relationship quests, with spoiler-light warnings.",
+ "description": "A tickable Hogwarts Legacy guide: every quest, plus field guide pages, chests, Merlin Trials and more on three maps.",
  "id": "./",
  "start_url": "./",
  "scope": "./",
