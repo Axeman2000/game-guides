@@ -1,0 +1,15 @@
+{
+ "files": [
+  "./",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "../fonts/hogwartslegacy.css",
+  "../fonts/barlow-semi-condensed/barlow-semi-condensed-latin-400-normal.woff2",
+  "../fonts/barlow-semi-condensed/barlow-semi-condensed-latin-600-normal.woff2",
+  "../fonts/barlow-semi-condensed/barlow-semi-condensed-latin-700-normal.woff2",
+  "../fonts/cormorant-sc/cormorant-sc-latin-400-normal.woff2"
+ ]
+}
