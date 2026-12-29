@@ -1,8 +1,30 @@
 {
- "changed": "2026-12-28",
+ "changed": "2026-12-29",
  "source": "Genshin Impact Wiki (Fandom), Promotional Code page, CC BY-SA",
  "source_url": "https://genshin-impact.fandom.com/wiki/Promotional_Code",
  "codes": [
+  {
+   "codes": [
+    "Tsaritsa"
+   ],
+   "server": "G",
+   "rewards": [
+    [
+     "Primogem",
+     30
+    ],
+    [
+     "Mora",
+     20000
+    ],
+    [
+     "Hero's Wit",
+     2
+    ]
+   ],
+   "found": "2026-12-29",
+   "expiry": "unknown"
+  },
   {
    "codes": [
     "HappyNewYear"
