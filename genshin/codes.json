@@ -1,5 +1,5 @@
 {
- "changed": "2026-12-29",
+ "changed": "2026-12-30",
  "source": "Genshin Impact Wiki (Fandom), Promotional Code page, CC BY-SA",
  "source_url": "https://genshin-impact.fandom.com/wiki/Promotional_Code",
  "codes": [
@@ -23,7 +23,7 @@
     ]
    ],
    "found": "2026-12-29",
-   "expiry": "unknown"
+   "expiry": "2027-01-30"
   },
   {
    "codes": [
@@ -191,7 +191,8 @@
   },
   {
    "codes": [
-    "BDDXLL2RKD9S"
+    "BDDXLL2RKD9S",
+    "YSUQJBOHAYII"
    ],
    "server": "G",
    "rewards": [
@@ -205,43 +206,7 @@
     ]
    ],
    "found": "2026-12-04",
-   "expiry": "unknown"
-  },
-  {
-   "codes": [
-    "QYJWFB784MFL"
-   ],
-   "server": "G",
-   "rewards": [
-    [
-     "Primogem",
-     60
-    ],
-    [
-     "Adventurer's Experience",
-     5
-    ]
-   ],
-   "found": "2026-11-08",
-   "expiry": "unknown"
-  },
-  {
-   "codes": [
-    "PJ2KEBRAYSRM"
-   ],
-   "server": "G",
-   "rewards": [
-    [
-     "Primogem",
-     60
-    ],
-    [
-     "Adventurer's Experience",
-     5
-    ]
-   ],
-   "found": "2026-10-23",
-   "expiry": "unknown"
+   "expiry": "2027-02-12"
   }
  ]
 }
