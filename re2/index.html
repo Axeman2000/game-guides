@@ -155,7 +155,7 @@ footer{margin-top:28px;color:var(--mut);font-size:13.5px;border-top:1px solid va
 html.standalone body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
 html.standalone body::before{content:"";position:fixed;z-index:9998;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#0a1016}
 html.standalone .switch{top:calc(0 + env(safe-area-inset-top))}
-html.standalone .mapbox{top:calc(76px + env(safe-area-inset-top))}
+@media(min-width:981px){html.standalone .mapbox{top:calc(76px + env(safe-area-inset-top))}}
 html.standalone .toc{top:calc(80px + env(safe-area-inset-top))}
 html{-webkit-tap-highlight-color:transparent}
 button,label,input[type=checkbox],svg,canvas{touch-action:manipulation}

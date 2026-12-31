@@ -163,7 +163,7 @@ body.hid .sweep,body.hid .lsw{animation-play-state:paused}
 <style>
 html.standalone body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
 html.standalone body::before{content:"";position:fixed;z-index:9998;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#0b0b0c}
-html.standalone .mapbox{top:calc(10px + env(safe-area-inset-top))}
+@media(min-width:981px){html.standalone .mapbox{top:calc(10px + env(safe-area-inset-top))}}
 html.standalone .sw{top:calc(0 + env(safe-area-inset-top))}
 html.standalone .wnav{top:calc(76px + env(safe-area-inset-top))}
 html{-webkit-tap-highlight-color:transparent}

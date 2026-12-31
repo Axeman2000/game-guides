@@ -126,7 +126,7 @@ body.hide-done #pane-wt .it.done{display:none}
 html.standalone body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
 html.standalone body::before{content:"";position:fixed;z-index:9998;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#0a0d12}
 html.standalone nav{top:calc(0 + env(safe-area-inset-top))}
-html.standalone .mapbox{top:calc(64px + env(safe-area-inset-top))}
+@media(min-width:901px){html.standalone .mapbox{top:calc(122px + env(safe-area-inset-top))}}
 html.standalone .sw{top:calc(0 + env(safe-area-inset-top))}
 html.standalone #wtnav{top:calc(72px + env(safe-area-inset-top))}
 html.standalone #wtsel{top:calc(62px + env(safe-area-inset-top))}

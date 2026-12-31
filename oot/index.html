@@ -98,7 +98,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.rg:focus-visible{
 .sync{max-width:1440px;margin:10px auto 12px;padding:0 max(3vw,14px)}
 .sync p{margin:0;border:1px solid var(--gold2);border-left:4px solid var(--gold);border-radius:10px;background:var(--card);padding:9px 14px;font-size:14.5px}
 .sync b{color:var(--gold)}
-.mapbox{top:70px}
+@media(min-width:901px){.mapbox{top:70px}}
 .it{scroll-margin-top:120px}
 /* ---------- walkthrough view ---------- */
 .wt{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;padding:0 max(3vw,14px) 24px;max-width:1440px;margin:0 auto;align-items:start}
@@ -160,7 +160,7 @@ if(location.hash!=='#walkthrough'){document.documentElement.classList.add('boot'
 <style>
 html.standalone body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
 html.standalone body::before{content:"";position:fixed;z-index:9998;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#0c1510}
-html.standalone .mapbox{top:calc(10px + env(safe-area-inset-top))}
+@media(min-width:901px){html.standalone .mapbox{top:calc(70px + env(safe-area-inset-top))}}
 html.standalone .viewbar{top:calc(0 + env(safe-area-inset-top))}
 html.standalone .toc{top:calc(70px + env(safe-area-inset-top))}
 html{-webkit-tap-highlight-color:transparent}
